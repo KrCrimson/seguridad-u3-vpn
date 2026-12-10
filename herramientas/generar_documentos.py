@@ -58,8 +58,10 @@ def bajo_carga(filas):
 
 VARS = [  # nombre, unidad, archivo, más es mejor, muestras
     ("Throughput total TCP", "Mbps", "1.1_throughput", True, por_segundo),
-    ("Latencia con carga", "ms", "1.2_latencia", False,
-     lambda r: numeros([f for f in r if util(f) and f["sentido"] == "cliente_a_servidor" and f["momento"] == "carga"], "rtt_ms")),
+    ("Latencia con carga TCP", "ms", "1.2_latencia", False,
+     lambda r: numeros([f for f in r if util(f) and f["sentido"] == "servidor_a_cliente" and f["momento"] == "tcp"], "rtt_ms")),
+    ("Latencia con carga UDP", "ms", "1.2_latencia", False,
+     lambda r: numeros([f for f in r if util(f) and f["sentido"] == "servidor_a_cliente" and f["momento"] == "udp"], "rtt_ms")),
     ("Jitter por cliente", "ms", "1.3_jitter", False, lambda r: numeros([f for f in r if util(f)], "jitter_ms")),
     ("Pérdida por cliente", "%", "1.4_perdida", False, lambda r: numeros([f for f in r if util(f)], "perdida_pct")),
     ("CPU del servidor (TCP)", "%", "2.1_cpu_servidor", False, lambda r: numeros(bajo_carga(r), "cpu_total_pct")),

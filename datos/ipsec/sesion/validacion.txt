@@ -1,0 +1,10 @@
+VALIDACION DE SESION ipsec_20261210_1710 -> APROBADA
+
+[OK] evidencia de hipervisor registrada
+[OK] scripts congelados: SHA-256 coincide
+[OK] todos los archivos crudos esperados existen
+[OK] JSON de iperf3 legibles, sin errores y con rangos válidos
+[OK] servidor: serie de 1 Hz sin huecos
+[OK] cliente: serie de 1 Hz sin huecos
+[OK] marcas de inicio y fin completas
+[OK] estado de la sesión: COMPLETA

@@ -25,7 +25,7 @@ echo "EN_CURSO" > "$ESTADO"
 
 ahora() { date -u +%Y-%m-%dT%H:%M:%S.%3NZ; }
 nombre() { printf 'wgc%02d' "$1"; }
-marca() { curl -s -m 3 -o /dev/null "http://$IP_SRV_TUN/marca/$1" || echo "$(ahora) FALLO marca $1" >> "$LOGS/marcas_fallidas.txt"; }
+marca() { curl -s -m 3 -o /dev/null "http://${IP_MARCA:-$IP_SRV_TUN}/marca/$1" || echo "$(ahora) FALLO marca $1" >> "$LOGS/marcas_fallidas.txt"; }
 tasa_por_cliente() { awk -v t="$TASA_UDP_TOTAL_MBPS" -v n="$1" 'BEGIN { printf "%.3fM", t / n }'; }
 soft_lockups() { dmesg 2>/dev/null | grep -ci "soft lockup" || true; }
 

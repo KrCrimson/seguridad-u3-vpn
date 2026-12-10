@@ -1,0 +1,30 @@
+PING 10.9.0.1 (10.9.0.1) 56(84) bytes of data.
+[1796940618.074857] 64 bytes from 10.9.0.1: icmp_seq=1 ttl=64 time=0.286 ms
+[1796940618.319856] 64 bytes from 10.9.0.1: icmp_seq=2 ttl=64 time=0.277 ms
+[1796940618.554760] 64 bytes from 10.9.0.1: icmp_seq=3 ttl=64 time=0.256 ms
+[1796940618.760381] 64 bytes from 10.9.0.1: icmp_seq=4 ttl=64 time=0.258 ms
+[1796940619.022043] 64 bytes from 10.9.0.1: icmp_seq=5 ttl=64 time=0.311 ms
+[1796940619.238488] 64 bytes from 10.9.0.1: icmp_seq=6 ttl=64 time=0.265 ms
+[1796940619.452954] 64 bytes from 10.9.0.1: icmp_seq=7 ttl=64 time=0.227 ms
+[1796940619.659694] 64 bytes from 10.9.0.1: icmp_seq=8 ttl=64 time=0.212 ms
+[1796940619.865579] 64 bytes from 10.9.0.1: icmp_seq=9 ttl=64 time=0.304 ms
+[1796940620.076362] 64 bytes from 10.9.0.1: icmp_seq=10 ttl=64 time=0.272 ms
+[1796940620.284883] 64 bytes from 10.9.0.1: icmp_seq=11 ttl=64 time=0.131 ms
+[1796940620.493228] 64 bytes from 10.9.0.1: icmp_seq=12 ttl=64 time=1.67 ms
+[1796940620.697573] 64 bytes from 10.9.0.1: icmp_seq=13 ttl=64 time=0.259 ms
+[1796940620.908593] 64 bytes from 10.9.0.1: icmp_seq=14 ttl=64 time=0.158 ms
+[1796940621.115719] 64 bytes from 10.9.0.1: icmp_seq=15 ttl=64 time=0.142 ms
+[1796940621.324982] 64 bytes from 10.9.0.1: icmp_seq=16 ttl=64 time=0.133 ms
+[1796940621.531968] 64 bytes from 10.9.0.1: icmp_seq=17 ttl=64 time=0.148 ms
+[1796940621.749302] 64 bytes from 10.9.0.1: icmp_seq=18 ttl=64 time=0.223 ms
+[1796940621.969281] 64 bytes from 10.9.0.1: icmp_seq=19 ttl=64 time=0.275 ms
+[1796940622.180507] 64 bytes from 10.9.0.1: icmp_seq=20 ttl=64 time=0.312 ms
+[1796940622.383416] 64 bytes from 10.9.0.1: icmp_seq=21 ttl=64 time=0.326 ms
+[1796940622.591338] 64 bytes from 10.9.0.1: icmp_seq=22 ttl=64 time=0.269 ms
+[1796940622.805586] 64 bytes from 10.9.0.1: icmp_seq=23 ttl=64 time=0.258 ms
+[1796940623.009569] 64 bytes from 10.9.0.1: icmp_seq=24 ttl=64 time=0.344 ms
+[1796940623.221598] 64 bytes from 10.9.0.1: icmp_seq=25 ttl=64 time=0.283 ms
+
+--- 10.9.0.1 ping statistics ---
+25 packets transmitted, 25 received, 0% packet loss, time 5147ms
+rtt min/avg/max/mdev = 0.131/0.304/1.672/0.285 ms

@@ -98,14 +98,15 @@ function general(){
     const meds = res.filter(Boolean).map(r => r.med);
     const mejor = meds.length > 1 && v[3] !== null ? (v[3] ? Math.max(...meds) : Math.min(...meds)) : null;
     const tope = Math.max(...meds, 0) || 1;
-    const gan = Object.values(VPN).filter((n,i) => res[i] && res[i].med === mejor);
-    filas += `<tr><td>${v[0]} (${v[1]})` + res.map(r => r ? `<td class="${r.med===mejor?'mejor':''}">${f(r.med)}` : '<td class="pend">pendiente').join('');
+    const cerca = r => r && mejor !== null && Math.abs(r.med - mejor) <= 0.05 * Math.abs(mejor);   // empate práctico
+    filas += `<tr><td>${v[0]} (${v[1]})` + res.map(r => r ? `<td class="${cerca(r)?'mejor':''}">${f(r.med)}` : '<td class="pend">pendiente').join('');
+    const gan = Object.values(VPN).filter((n,i) => cerca(res[i]));
     tarj += `<div class="tarj"><h3>${v[0]} <span class="nota">(${v[1]}, ${v[3]===null?'sin ganador':v[3]?'más es mejor':'menos es mejor'})</span></h3><div class="gana">` +
       (v[3] === null ? 'No se compara sola: depende de cuánto tráfico mueve cada VPN' : mejor === null ? 'Se compara cuando haya al menos dos VPN' : `Mejor mediana: <b>${gan.length === meds.length ? 'empate' : gan.join(' y ')}</b>`) + '</div>' +
       Object.keys(VPN).map((p,i) => `<div class="fila"><span>${VPN[p]}</span><span class="riel"><span class="bar" style="width:${res[i]?100*res[i].med/tope:0}%;background:var(--${p})"></span></span>` +
         `<span class="v ${res[i]?'':'pend'}">${res[i]?f(res[i].med):'pendiente'}</span></div>`).join('') + '</div>';
   }
-  return `<h2>¿Cuál rinde mejor?</h2><p class="nota">Compara medianas; no es una prueba estadística.</p><div class="rejilla">${tarj}</div>` +
+  return `<h2>¿Cuál rinde mejor?</h2><p class="nota">Compara medianas; las que difieren 5 % o menos de la mejor se muestran como empate. No es una prueba estadística.</p><div class="rejilla">${tarj}</div>` +
     '<h2>Resumen</h2><div class="t"><table><tr><th>Variable' + Object.values(VPN).map(n => `<th>${n}`).join('') + filas + '</table></div>';
 }
 function linea(vals, color){

@@ -7,6 +7,7 @@ Requiere: python-docx y python-pptx.
 """
 import csv
 import statistics
+import sys
 from pathlib import Path
 
 from docx import Document
@@ -24,7 +25,8 @@ SAL = RAIZ / "documentos" / "u3"
 SITIO = "https://krcrimson.github.io/seguridad-u3-vpn/"
 REPO = "https://github.com/KrCrimson/seguridad-u3-vpn"
 VPN = {"wireguard": "WireGuard", "openvpn": "OpenVPN", "ipsec": "IPsec"}
-AUTORES = "Sebastian Rodrigo Arce Bracamonte y [Nombre del compañero]"
+COMPANERO = sys.argv[1] if len(sys.argv) > 1 else "[Nombre del compañero]"
+AUTORES = f"Sebastian Rodrigo Arce Bracamonte y {COMPANERO}"
 TITULO = "Rendimiento de WireGuard, OpenVPN e IPsec con 30 conexiones concurrentes"
 CURSO = "Proyecto de Unidad III — Seguridad de Tecnología de Información"
 UNI = "Universidad Privada de Tacna — Escuela Profesional de Ingeniería de Sistemas — Tacna, 2026"
@@ -100,7 +102,7 @@ def mejor(alto, por_vpn):
     if alto is None:  # CPU: no se declara ganador sin considerar cuánto tráfico mueve cada VPN
         return "no se compara sola (depende del tráfico movido)"
     valor = (max if alto else min)(v[0] for v in por_vpn.values())
-    gana = [VPN[k] for k, v in por_vpn.items() if v[0] == valor]
+    gana = [VPN[k] for k, v in por_vpn.items() if abs(v[0] - valor) <= 0.05 * abs(valor)]  # empate práctico: 5 %
     return "empate entre las tres" if len(gana) == 3 else " y ".join(gana)
 
 
@@ -200,6 +202,11 @@ LIMITES = [
     "Todo corre en un solo equipo con máquinas virtuales: las cifras no se extrapolan a hardware o enlaces físicos.",
     "El servidor iperf3 comparte la máquina virtual con el servidor VPN, así que consume parte de su CPU.",
     "Las VPN se miden en sesiones separadas, no intercaladas.",
+    "Cada VPN usa su cifrado y tamaño de paquete habituales: WireGuard ChaCha20-Poly1305; OpenVPN e IPsec AES-256-GCM.",
+    "Los clientes salen a través del NAT de Docker, así que IPsec usa encapsulado UDP (NAT-T) y no ESP directo.",
+    "En IPsec las marcas de tiempo viajan por la red normal, fuera del túnel, porque no hay interfaz de túnel.",
+    "En parte de las pruebas, iperf3 entrega el primer intervalo medido con 2 s de duración; los segundos se numeran por orden.",
+    "La CPU se registró en total, no núcleo por núcleo.",
     "La concurrencia es de 30 clientes simulados con contenedores; no se mide cómo cambia con menos clientes.",
     "No se miden peticiones HTTP.",
 ]
@@ -211,6 +218,37 @@ REFERENCIAS = [
     "Kaufman, C., Hoffman, P., Nir, Y., Eronen, P., & Kivinen, T. (2014). Internet key exchange protocol version 2 (IKEv2) (RFC 7296). https://doi.org/10.17487/RFC7296",
     "Kent, S., & Seo, K. (2005). Security architecture for the Internet protocol (RFC 4301). https://doi.org/10.17487/RFC4301",
 ]
+
+
+DISCUSION = [
+    "Con 30 clientes, WireGuard movió casi el doble que IPsec y más de cuatro veces lo que movió OpenVPN, y trabajó con "
+    "el procesador del servidor casi lleno: en este laboratorio su límite fue la CPU.",
+    "IPsec movió alrededor de la mitad que WireGuard usando cerca de la mitad de CPU, tuvo la latencia más baja sin carga "
+    "y con carga UDP, no perdió pings bajo carga TCP y registró muchas menos retransmisiones.",
+    "OpenVPN tuvo el menor throughput y la mayor latencia, y su servidor descartó paquetes (errores del búfer UDP y "
+    "descartes en la interfaz de túnel). Que use menos CPU que WireGuard no significa que sea más eficiente: mueve mucho menos tráfico.",
+    "Como explicación posible, no comprobada aquí: OpenVPN 2.x procesa el tráfico en un solo hilo en espacio de usuario, y "
+    "en IPsec todo el tráfico llega desde una misma dirección por el NAT, lo que puede concentrar el descifrado en un núcleo.",
+    "La memoria del servidor fue parecida en las tres y no limitó ninguna prueba.",
+]
+CONCLUSION = [
+    "Si lo prioritario es la velocidad con muchos usuarios a la vez, WireGuard fue la mejor opción en este laboratorio.",
+    "IPsec es la alternativa cuando importan la estabilidad y dejar CPU libre, a cambio de la mitad de velocidad.",
+    "OpenVPN rindió por debajo de las otras dos en velocidad, latencia, jitter y pérdida.",
+    "Los resultados valen para este laboratorio; no se extrapolan a hardware o enlaces físicos.",
+]
+
+
+def retransmisiones(d):
+    filas = [["Retransmisiones TCP por ronda (mediana, todos los clientes)"] + list(VPN.values())]
+    valores = []
+    for v in VPN:
+        por_ronda = {}
+        for f in leer(v, "apoyo_retransmisiones_tcp"):
+            if util(f) and f["omitido"] == "NO" and f["retransmisiones"] != "NA":
+                por_ronda[f["ronda"]] = por_ronda.get(f["ronda"], 0) + int(f["retransmisiones"])
+        valores.append(f"{statistics.median(por_ronda.values()):.0f}" if por_ronda else "pendiente")
+    tabla(d, filas + [["Segundos medidos"] + valores])
 
 
 def informe():
@@ -228,14 +266,14 @@ def informe():
     tabla(d, VARIABLES)
     d.add_heading("4. Resultados", 1)
     tabla_resultados(d)
+    retransmisiones(d)
     hallazgos(d)
+    d.add_heading("Interpretación", 2)
+    lista(d, DISCUSION)
     d.add_heading("5. Limitaciones", 1)
     lista(d, LIMITES)
     d.add_heading("6. Conclusiones", 1)
-    if COMPLETO:
-        hallazgos(d)
-    else:
-        parrafo(d, "[PENDIENTE: se redactan con las tres corridas]")
+    lista(d, CONCLUSION)
     d.add_heading("7. Evidencias", 1)
     d.add_paragraph(f"Datos crudos, scripts, manuales y dashboard: {SITIO}")
     d.save(SAL / "Informe_U3.docx")
@@ -245,8 +283,8 @@ def imrd():
     d = nuevo_doc(TITULO, "Artículo (estructura IMRD)")
     d.add_heading("Resumen", 1)
     d.add_paragraph(f"{OBJETIVO} Se usó un laboratorio virtualizado con 30 clientes en contenedores y 10 rondas por VPN.")
-    parrafo(d, "[PENDIENTE: dos frases con el resultado principal]" if not COMPLETO else
-            "[PENDIENTE: revisar y resumir los resultados de la sección 3]")
+    d.add_paragraph("WireGuard tuvo el mayor throughput total, seguido de IPsec y OpenVPN. IPsec usó cerca de la mitad de la CPU "
+                    "de WireGuard y registró muchas menos retransmisiones; OpenVPN tuvo la mayor latencia, jitter y pérdida.")
     d.add_paragraph("Palabras clave: VPN, WireGuard, OpenVPN, IPsec, rendimiento, concurrencia.")
     d.add_heading("1. Introducción", 1)
     d.add_paragraph("Elegir entre OpenVPN, IPsec y WireGuard para el acceso remoto exige datos comparables, y los estudios "
@@ -265,7 +303,11 @@ def imrd():
     tabla_resultados(d)
     d.add_heading("4. Discusión", 1)
     hallazgos(d)
-    parrafo(d, "[PENDIENTE: explicar los resultados y compararlos con los estudios citados]")
+    retransmisiones(d)
+    for texto in DISCUSION:
+        d.add_paragraph(texto)
+    d.add_heading("5. Conclusiones", 2)
+    lista(d, CONCLUSION)
     d.add_heading("Limitaciones", 2)
     lista(d, LIMITES)
     d.add_heading("Referencias", 1)
@@ -314,9 +356,39 @@ sudo wg addconf wg0 peers_servidor.conf
 sudo /srv/lab/scripts/contenedores.sh construir
 sudo /srv/lab/scripts/contenedores.sh subir 30
 sudo /srv/lab/scripts/contenedores.sh estado   # debe responder: 30""")
-    d.add_heading("5. OpenVPN e IPsec", 1)
-    parrafo(d, "[PENDIENTE: pasos del servidor y de los 30 clientes de OpenVPN y de IPsec, tal como se ejecuten]")
-    d.add_heading("6. Seguridad", 1)
+    d.add_heading("5. OpenVPN", 1)
+    d.add_paragraph("VM vm-openvpn (192.168.1.130). Es una instancia propia del laboratorio, sin tocar /etc/openvpn. "
+                    "Scripts en codigo/corrida_30/openvpn, copiados a /srv/lab/openvpn en las dos VMs.")
+    codigo(d, """
+sudo apt install -y openvpn iperf3 nginx
+# servidor                                  # cliente
+sudo ./ovpn_servidor.sh pki
+                                            sudo ./ovpn_clientes.sh solicitudes
+# copiar csr/*.csr al servidor (públicos)
+sudo ./ovpn_servidor.sh firmar
+# copiar ca.crt y certs/*.crt al cliente (públicos; las .key no se copian)
+                                            sudo ./ovpn_clientes.sh configurar 192.168.1.130
+                                            sudo docker build -f openvpn/Dockerfile -t ovpn-cli:lab docker/
+sudo ./ovpn_servidor.sh iniciar
+                                            sudo ./ovpn_clientes.sh subir      # 30 de 30""")
+    d.add_heading("6. IPsec (strongSwan, IKEv2)", 1)
+    d.add_paragraph("VM vm-ipsec (192.168.1.140). El script respalda /etc/ipsec.conf e ipsec.secrets y los restaura con "
+                    "\"detener\". Cada contenedor corre su propio charon y recibe una IP virtual 10.9.0.11–40.")
+    codigo(d, """
+sudo apt install -y strongswan iperf3 nginx
+# servidor                                  # cliente
+sudo ./ipsec_servidor.sh pki
+                                            sudo ./ipsec_clientes.sh solicitudes
+# copiar csr/*.csr al servidor
+sudo ./ipsec_servidor.sh firmar
+# copiar ca.crt y certs/*.crt al cliente
+                                            sudo ./ipsec_clientes.sh configurar 192.168.1.140
+                                            sudo docker build -t ipsec-cli:lab -f ipsec/Dockerfile .
+sudo ./ipsec_servidor.sh iniciar
+                                            sudo ./ipsec_clientes.sh subir     # 30 de 30
+sudo ./ipsec_servidor.sh detener            # al terminar""")
+    d.add_paragraph("Las marcas de tiempo van a 192.168.1.140:80 (IP_MARCA en config_ipsec.env), así que nginx debe escuchar ahí.")
+    d.add_heading("7. Seguridad", 1)
     lista(d, ["Las llaves privadas quedan en las VMs; no se copian a Windows ni se suben al repositorio.",
               "Antes de publicar, revisar que no haya llaves, contraseñas ni rutas con nombres de usuario."])
     d.save(SAL / "Manual_Despliegue.docx")
@@ -365,6 +437,22 @@ git add -A && git commit -m "Resultados" && git push""")
 
 # ---------------------------------------------------------------- presentación
 AZUL = RGBColor(0x1F, 0x4E, 0x79)
+BLANCO = RGBColor(0xFF, 0xFF, 0xFF)
+COLORES = {"wireguard": RGBColor(0xB3, 0x26, 0x1E), "openvpn": RGBColor(0xC2, 0x5E, 0x00), "ipsec": RGBColor(0x1D, 0x5F, 0xB8)}
+
+
+def portada(p):
+    s = p.slides.add_slide(p.slide_layouts[6])
+    s.background.fill.solid()
+    s.background.fill.fore_color.rgb = AZUL
+    tf = s.shapes.add_textbox(Inches(1), Inches(1.6), Inches(11.3), Inches(4.5)).text_frame
+    tf.word_wrap = True
+    for i, (texto, tam) in enumerate((("WireGuard · OpenVPN · IPsec", 48), (TITULO, 24), (CURSO, 18), (AUTORES, 20), (UNI, 14))):
+        par = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        par.text = texto
+        par.font.size = PtP(tam)
+        par.font.color.rgb = BLANCO
+        par.space_after = PtP(18)
 
 
 def diapositiva(p, titulo, puntos=()):
@@ -386,7 +474,7 @@ def diapositiva(p, titulo, puntos=()):
 def presentacion():
     p = Presentation()
     p.slide_width, p.slide_height = Inches(13.333), Inches(7.5)
-    diapositiva(p, "WireGuard · OpenVPN · IPsec", [TITULO, CURSO, AUTORES, UNI])
+    portada(p)
     diapositiva(p, "Problema y objetivo", ["¿Qué VPN rinde mejor cuando 30 personas se conectan a la vez?", OBJETIVO])
     diapositiva(p, "Arquitectura", ["1 VM cliente con 30 contenedores Docker, cada uno con identidad propia",
                                     "1 VM por servidor VPN (2 vCPU, 4 GB), encendida de a una",
@@ -411,9 +499,20 @@ def presentacion():
             g_ = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(2), Inches(1.7), Inches(9.3), Inches(4.5), datos).chart
             g_.has_legend = False
             g_.plots[0].has_data_labels = True
-    diapositiva(p, "Limitaciones", LIMITES)
-    diapositiva(p, "Conclusiones",
-                [f"{n}: {mejor(a, v)}" for n, _, a, v in R] if COMPLETO else ["[PENDIENTE: con las tres corridas]"])
+            g_.value_axis.minimum_scale = 0
+            g_.plots[0].data_labels.number_format = "#,##0" if unidad in ("Mbps", "MB") else "0.##"
+            g_.plots[0].data_labels.number_format_is_linked = False
+            for i, v in enumerate(con):
+                punto = g_.plots[0].series[0].points[i].format.fill
+                punto.solid()
+                punto.fore_color.rgb = COLORES[v]
+    diapositiva(p, "Qué significan los resultados", [
+        "WireGuard: el más rápido, con la CPU del servidor casi llena",
+        "IPsec: la mitad de velocidad, menos CPU y muchas menos retransmisiones",
+        "OpenVPN: el más lento y con más latencia; su servidor descartó paquetes",
+        "Memoria parecida en las tres: no fue un límite"])
+    diapositiva(p, "Conclusiones", CONCLUSION)
+    diapositiva(p, "Limitaciones", [LIMITES[i] for i in (0, 1, 2, 3, 4)])
     diapositiva(p, "Evidencias", [f"Dashboard, datos crudos, scripts y manuales: {SITIO}"])
     p.save(SAL / "Presentacion.pptx")
 

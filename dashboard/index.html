@@ -55,7 +55,7 @@ const nums = (rs, c) => rs.map(r => r[c]).filter(v => v !== 'NA' && v !== '').ma
 function porSegundo(rs){            // throughput total: suma de los clientes en el mismo segundo de la misma ronda
   const m = {};
   rs.filter(r => util(r) && r.omitido === 'NO' && +r.duracion_s >= .5).forEach(r => {
-    const k = r.ronda + '|' + r.concurrencia + '|' + Math.round(+r.segundo_inicio);
+    const k = r.ronda + '|' + r.concurrencia + '|' + r.segundo_medido;
     m[k] = (m[k] || 0) + r.bits_por_segundo / 1e6;
   });
   return Object.values(m);

@@ -43,7 +43,7 @@ def por_segundo(filas):
     suma = {}
     for f in filas:
         if util(f) and f["omitido"] == "NO" and float(f["duracion_s"]) >= 0.5:
-            k = (f["ronda"], f["concurrencia"], round(float(f["segundo_inicio"])))
+            k = (f["ronda"], f["concurrencia"], f["segundo_medido"])
             suma[k] = suma.get(k, 0) + float(f["bits_por_segundo"]) / 1e6
     return list(suma.values())
 

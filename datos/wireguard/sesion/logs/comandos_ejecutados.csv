@@ -1,0 +1,89 @@
+ts_utc,maquina,comando,codigo_salida
+2026-12-10T20:54:04Z,vm-cliente,pkill -TERM -f correr_sesion.sh 2>/dev/null || true; sudo pkill -TERM -f registrador.py 2>/dev/null || true; for i in $(seq -w 1 30); do docker exec wgc$i pkill -TERM iperf3 2>/dev/null || true; done; sleep 2; pgrep -fa 'correr_sesion|registrador.py' || echo 'cli_detenido=OK',4294967295
+2026-12-10T20:54:04Z,vm-wireguard,sudo pkill -TERM -f registrador.py 2>/dev/null || true; /srv/lab/scripts/servidor_iperf3.sh detener 2>/dev/null || true; sleep 2; pgrep -fa registrador.py || echo 'srv_reg_detenido=OK'; /srv/lab/scripts/servidor_iperf3.sh estado,4294967295
+2026-12-10T20:54:04Z,vm-cliente,sudo chown -R labuser:labuser /srv/lab/salida 2>/dev/null || true; if [ -d /srv/lab/salida_archivada ]; then   ts=$(date +%Y%m%d_%H%M%S); mkdir -p /srv/lab/salida_archivada/prev_$ts && mv /srv/lab/salida/* /srv/lab/salida_archivada/prev_$ts/ 2>/dev/null || true; else   mv /srv/lab/salida /srv/lab/salida_archivada && mkdir -p /srv/lab/salida; fi; ls -la /srv/lab/salida | wc -l; ls /srv/lab/salida_archivada,0
+2026-12-10T20:54:04Z,vm-wireguard,sudo chown -R labuser:labuser /srv/lab/salida 2>/dev/null || true; if [ -d /srv/lab/salida_archivada ]; then   ts=$(date +%Y%m%d_%H%M%S); mkdir -p /srv/lab/salida_archivada/prev_$ts && mv /srv/lab/salida/* /srv/lab/salida_archivada/prev_$ts/ 2>/dev/null || true; else   mv /srv/lab/salida /srv/lab/salida_archivada && mkdir -p /srv/lab/salida; fi; ls -la /srv/lab/salida | wc -l; ls /srv/lab/salida_archivada,0
+2026-12-10T20:54:04Z,windows-host,Verificar SHA256SUMS.txt (10 archivos) en corrida_30,0
+2026-12-10T20:54:05Z,windows-host,scp scripts/contenedores.sh -> vm-cliente:/srv/lab/scripts/contenedores.sh,0
+2026-12-10T20:54:05Z,windows-host,scp scripts/correr_sesion.sh -> vm-cliente:/srv/lab/scripts/correr_sesion.sh,0
+2026-12-10T20:54:05Z,windows-host,scp scripts/generar_clientes_wg.sh -> vm-cliente:/srv/lab/scripts/generar_clientes_wg.sh,0
+2026-12-10T20:54:05Z,windows-host,scp scripts/registrador.py -> vm-cliente:/srv/lab/scripts/registrador.py,0
+2026-12-10T20:54:05Z,windows-host,scp scripts/servidor_iperf3.sh -> vm-cliente:/srv/lab/scripts/servidor_iperf3.sh,0
+2026-12-10T20:54:06Z,windows-host,scp docker/Dockerfile -> vm-cliente:/srv/lab/docker/Dockerfile,0
+2026-12-10T20:54:06Z,windows-host,scp docker/carga_cliente.sh -> vm-cliente:/srv/lab/docker/carga_cliente.sh,0
+2026-12-10T20:54:06Z,vm-cliente,chmod +x /srv/lab/scripts/*.sh /srv/lab/scripts/*.py /srv/lab/docker/carga_cliente.sh,0
+2026-12-10T20:54:06Z,windows-host,scp scripts/registrador.py -> vm-wireguard:/srv/lab/scripts/registrador.py,0
+2026-12-10T20:54:07Z,windows-host,scp scripts/servidor_iperf3.sh -> vm-wireguard:/srv/lab/scripts/servidor_iperf3.sh,0
+2026-12-10T20:54:07Z,vm-wireguard,chmod +x /srv/lab/scripts/*.sh /srv/lab/scripts/*.py,0
+2026-12-10T20:54:07Z,vm-cliente,sha256sum /srv/lab/scripts/contenedores.sh /srv/lab/scripts/correr_sesion.sh /srv/lab/scripts/generar_clientes_wg.sh /srv/lab/scripts/registrador.py /srv/lab/scripts/servidor_iperf3.sh /srv/lab/docker/Dockerfile /srv/lab/docker/carga_cliente.sh,0
+2026-12-10T20:54:07Z,vm-wireguard,sha256sum /srv/lab/scripts/registrador.py /srv/lab/scripts/servidor_iperf3.sh,0
+2026-12-10T20:54:07Z,windows-host,(Get-CimInstance Win32_ComputerSystem).HypervisorPresent,0
+2026-12-10T20:54:07Z,windows-host,VBoxManage list runningvms,0
+2026-12-10T20:54:07Z,vm-cliente,systemctl is-active docker.service,0
+2026-12-10T20:54:08Z,vm-cliente,docker inspect -f '{{.State.Running}}' juice-shop 2>/dev/null || echo absent,0
+2026-12-10T20:54:08Z,vm-wireguard,systemctl is-active iperf3.service || true,0
+2026-12-10T20:54:10Z,vm-cliente,/srv/lab/scripts/contenedores.sh estado,0
+2026-12-10T20:54:10Z,vm-cliente,sudo dmesg | grep -ci 'soft lockup'; true,0
+2026-12-10T20:54:10Z,vm-wireguard,sudo dmesg | grep -ci 'soft lockup'; true,0
+2026-12-10T20:54:10Z,windows-host,"Congelar config_sesion.env (wg_20261210_1554), scripts/, docker/ y SHA256SUMS.txt en datos/wg_20261210_1554/scripts_usados",0
+2026-12-10T20:54:10Z,windows-host,scp config_sesion.env (wg_20261210_1554) -> vm-cliente:/srv/lab/config_sesion.env,0
+2026-12-10T20:54:10Z,vm-wireguard,sudo wc -l < /var/log/nginx/vpn_medicion_acceso.log,0
+2026-12-10T20:54:11Z,vm-wireguard,mkdir -p /srv/lab/salida/wg_20261210_1554/csv /srv/lab/salida/wg_20261210_1554/logs/servidor,0
+2026-12-10T20:54:11Z,vm-cliente,mkdir -p /srv/lab/salida/wg_20261210_1554/csv /srv/lab/salida/wg_20261210_1554/logs/cliente /srv/lab/salida/wg_20261210_1554/json/cliente,0
+2026-12-10T20:54:12Z,vm-wireguard,PUERTO_BASE=5200 /srv/lab/scripts/servidor_iperf3.sh iniciar 30,0
+2026-12-10T20:54:12Z,vm-wireguard,sudo nohup nice -n -10 python3 /srv/lab/scripts/registrador.py --rol servidor --salida /srv/lab/salida/wg_20261210_1554/csv/recursos_servidor_1hz.csv --nic enp0s3 --tun wg0 &,0
+2026-12-10T20:54:12Z,vm-wireguard,nohup ping -D -i 0.2 10.0.0.11 > /srv/lab/salida/wg_20261210_1554/logs/servidor/ping_servidor_cliente.txt &,0
+2026-12-10T20:54:13Z,vm-cliente,sudo nohup nice -n -10 python3 /srv/lab/scripts/registrador.py --rol cliente --salida /srv/lab/salida/wg_20261210_1554/csv/recursos_cliente_1hz.csv --nic enp0s3 --tun wg0 &,0
+2026-12-10T20:54:16Z,vm-wireguard,sudo kill -0 13208 && kill -0 13270 && wc -l /srv/lab/salida/wg_20261210_1554/csv/recursos_servidor_1hz.csv /srv/lab/salida/wg_20261210_1554/csv/recursos_1hz_servidor.csv /srv/lab/salida/wg_20261210_1554/csv/contadores_red_1hz_servidor.csv /srv/lab/salida/wg_20261210_1554/logs/servidor/ping_servidor_cliente.txt,0
+2026-12-10T20:54:16Z,vm-cliente,sudo kill -0 247730 && wc -l /srv/lab/salida/wg_20261210_1554/csv/recursos_cliente_1hz.csv /srv/lab/salida/wg_20261210_1554/csv/recursos_1hz_cliente.csv /srv/lab/salida/wg_20261210_1554/csv/contadores_red_1hz_cliente.csv,0
+2026-12-10T20:54:16Z,vm-cliente,/srv/lab/scripts/correr_sesion.sh /srv/lab/config_sesion.env &,0
+2026-12-10T20:54:19Z,vm-cliente,kill -0 247853,0
+2026-12-10T20:59:00Z,vm-cliente,kill -TERM 247853 2>/dev/null || true; sudo kill -TERM 247730 2>/dev/null || true; for i in $(seq -w 1 30); do docker exec wgc$i pkill -TERM iperf3 2>/dev/null || true; done; echo 'INCOMPLETA_puerta_2min' > /srv/lab/salida/wg_20261210_1554/estado_sesion.txt; sleep 1; pgrep -fa 'correr_sesion|registrador.py' || echo 'cli_detenido=OK',0
+2026-12-10T20:59:02Z,vm-wireguard,sudo kill -TERM 13208 2>/dev/null || true; kill -TERM 13270 2>/dev/null || true; /srv/lab/scripts/servidor_iperf3.sh detener; sleep 1; pgrep -fa 'registrador.py|ping -D -i 0.2' || echo 'srv_detenido=OK'; /srv/lab/scripts/servidor_iperf3.sh estado,0
+2026-12-10T20:59:02Z,vm-cliente,"stat -c 'inode=%i %n' /srv/lab/salida /srv/lab/salida_archivada; echo 'IN_SALIDA_JSON='$(find /srv/lab/salida/wg_20261210_1554/json/cliente -type f 2>/dev/null | wc -l); echo 'IN_ARCHIVADA_JSON='$(find /srv/lab/salida_archivada/wg_20261210_1554 -type f 2>/dev/null | wc -l); echo 'WGC01_LS_SALIDA='$(docker exec wgc01 ls /salida 2>/dev/null | tr '
+' ' '); cat /srv/lab/salida/wg_20261210_1554/bitacora_cliente.csv",0
+2026-12-10T20:59:35Z,vm-cliente,sudo kill -TERM 16445 263719 2>/dev/null || true; sleep 1; sudo pkill -KILL -f 'correr_sesion.sh|registrador.py' 2>/dev/null || true; pgrep -fa 'correr_sesion|registrador.py' || echo 'cli_limpio=OK',4294967295
+2026-12-10T20:59:35Z,vm-wireguard,sudo pkill -TERM -f 'registrador.py' 2>/dev/null || true; pkill -TERM -f 'ping -D -i 0.2' 2>/dev/null || true; sleep 1; pgrep -fa 'registrador.py|ping -D -i 0.2' || echo 'srv_limpio=OK',4294967295
+2026-12-10T21:02:29Z,vm-cliente,pgrep -fa '[c]orrer_sesion|[r]egistrador.py' || echo 'cli_procesos=0',0
+2026-12-10T21:02:29Z,vm-wireguard,pgrep -fa '[r]egistrador.py|[p]ing -D -i 0.2|[i]perf3' || echo 'srv_procesos=0',0
+2026-12-10T21:02:30Z,vm-cliente,sudo chown -R labuser:labuser /srv/lab/salida && if [ -d /srv/lab/salida/wg_20261210_1554 ]; then mv /srv/lab/salida/wg_20261210_1554 /srv/lab/salida_archivada/; fi; ls -A /srv/lab/salida | wc -l,0
+2026-12-10T21:02:30Z,vm-wireguard,sudo chown -R labuser:labuser /srv/lab/salida && if [ -d /srv/lab/salida/wg_20261210_1554 ]; then mv /srv/lab/salida/wg_20261210_1554 /srv/lab/salida_archivada/; fi; ls -A /srv/lab/salida | wc -l,0
+2026-12-10T21:07:40Z,vm-cliente,docker restart $(docker ps --filter 'name=wgc' -q) | wc -l,0
+2026-12-10T21:07:46Z,vm-cliente,docker inspect -f '{{.State.Running}}' juice-shop 2>/dev/null || echo absent,0
+2026-12-10T21:07:47Z,vm-cliente,/srv/lab/scripts/contenedores.sh estado,0
+2026-12-10T21:07:48Z,vm-cliente,ping -c1 -W2 10.0.0.1 >/dev/null,0
+2026-12-10T21:07:48Z,vm-wireguard,"sudo wg show wg0 latest-handshakes | awk -v now=$(date +%s) '{tot++; if ($2>0 && (now-$2)<180) rec++} END{print ""total_peers=""tot+0"", wg_peers_handshake_reciente=""rec+0}'",0
+2026-12-10T21:07:48Z,windows-host,(Get-CimInstance Win32_ComputerSystem).HypervisorPresent,0
+2026-12-10T21:07:49Z,vm-cliente,sudo dmesg | grep -ci 'soft lockup'; true,0
+2026-12-10T21:07:49Z,vm-wireguard,sudo dmesg | grep -ci 'soft lockup'; true,0
+2026-12-10T21:07:49Z,windows-host,Congelar config_sesion.env (wg_20261210_1607) y scripts_usados/SHA256SUMS.txt,0
+2026-12-10T21:07:49Z,windows-host,scp config_sesion.env (wg_20261210_1607) -> vm-cliente:/srv/lab/config_sesion.env,0
+2026-12-10T21:07:49Z,vm-wireguard,sudo wc -l < /var/log/nginx/vpn_medicion_acceso.log,0
+2026-12-10T21:07:50Z,vm-wireguard,mkdir -p /srv/lab/salida/wg_20261210_1607/csv /srv/lab/salida/wg_20261210_1607/logs/servidor,0
+2026-12-10T21:07:50Z,vm-cliente,mkdir -p /srv/lab/salida/wg_20261210_1607/csv /srv/lab/salida/wg_20261210_1607/logs/cliente /srv/lab/salida/wg_20261210_1607/json/cliente,0
+2026-12-10T21:07:50Z,vm-cliente,ls -A /srv/lab/salida,0
+2026-12-10T21:07:50Z,vm-cliente,docker exec wgc01 ls -A /salida,0
+2026-12-10T21:07:52Z,vm-wireguard,PUERTO_BASE=5200 /srv/lab/scripts/servidor_iperf3.sh iniciar 30,0
+2026-12-10T21:07:52Z,vm-wireguard,sudo nohup nice -n -10 python3 /srv/lab/scripts/registrador.py --rol servidor --salida /srv/lab/salida/wg_20261210_1607/csv/recursos_servidor_1hz.csv --nic enp0s3 --tun wg0 &,0
+2026-12-10T21:07:52Z,vm-wireguard,nohup ping -D -i 0.2 10.0.0.11 > /srv/lab/salida/wg_20261210_1607/logs/servidor/ping_servidor_cliente.txt &,0
+2026-12-10T21:07:52Z,vm-cliente,sudo nohup nice -n -10 python3 /srv/lab/scripts/registrador.py --rol cliente --salida /srv/lab/salida/wg_20261210_1607/csv/recursos_cliente_1hz.csv --nic enp0s3 --tun wg0 &,0
+2026-12-10T21:07:55Z,vm-wireguard,sudo kill -0 14537 && kill -0 14592 && wc -l /srv/lab/salida/wg_20261210_1607/csv/recursos_1hz_servidor.csv /srv/lab/salida/wg_20261210_1607/csv/contadores_red_1hz_servidor.csv /srv/lab/salida/wg_20261210_1607/logs/servidor/ping_servidor_cliente.txt,0
+2026-12-10T21:07:56Z,vm-cliente,sudo kill -0 273219 && wc -l /srv/lab/salida/wg_20261210_1607/csv/recursos_1hz_cliente.csv /srv/lab/salida/wg_20261210_1607/csv/contadores_red_1hz_cliente.csv,0
+2026-12-10T21:07:56Z,vm-cliente,/srv/lab/scripts/correr_sesion.sh /srv/lab/config_sesion.env &,0
+2026-12-10T21:25:18Z,vm-wireguard,sudo kill -TERM 14537 2>/dev/null || true; kill -TERM 14592 2>/dev/null || true; sleep 2; pgrep -fa 'registrador.py|ping -D -i 0.2' || echo 'srv_daemons_detenidos=OK',0
+2026-12-10T21:25:21Z,vm-cliente,sudo kill -TERM 273219 2>/dev/null || true; sleep 2; pgrep -fa registrador.py || echo 'cli_reg_detenido=OK',0
+2026-12-10T21:25:21Z,vm-wireguard,/srv/lab/scripts/servidor_iperf3.sh detener && /srv/lab/scripts/servidor_iperf3.sh estado,0
+2026-12-10T21:25:21Z,vm-wireguard,sudo chown -R labuser:labuser /srv/lab/salida/wg_20261210_1607,0
+2026-12-10T21:25:21Z,vm-cliente,sudo chown -R labuser:labuser /srv/lab/salida/wg_20261210_1607,0
+2026-12-10T21:25:22Z,vm-wireguard,sudo sh -c 'tail -n +289 /var/log/nginx/vpn_medicion_acceso.log > /srv/lab/salida/wg_20261210_1607/logs/servidor/nginx_marcas.log' && sudo chown labuser:labuser /srv/lab/salida/wg_20261210_1607/logs/servidor/nginx_marcas.log && wc -l /srv/lab/salida/wg_20261210_1607/logs/servidor/nginx_marcas.log,0
+2026-12-10T21:25:22Z,vm-cliente,tar -czf /tmp/wg_20261210_1607_cli.tar.gz -C /srv/lab/salida/wg_20261210_1607 .,0
+2026-12-10T21:25:22Z,windows-host,scp wg_20261210_1607_cli.tar.gz -> datos/wg_20261210_1607,0
+2026-12-10T21:25:23Z,vm-cliente,rm -f /tmp/wg_20261210_1607_cli.tar.gz,0
+2026-12-10T21:25:23Z,vm-wireguard,tar -czf /tmp/wg_20261210_1607_srv.tar.gz -C /srv/lab/salida/wg_20261210_1607 .,0
+2026-12-10T21:25:23Z,windows-host,scp wg_20261210_1607_srv.tar.gz -> datos/wg_20261210_1607,0
+2026-12-10T21:25:24Z,vm-wireguard,rm -f /tmp/wg_20261210_1607_srv.tar.gz,0
+2026-12-10T21:25:27Z,windows-host,python scripts/extraer_concurrencia.py --sesion datos\wg_20261210_1607,0
+2026-12-10T21:25:27Z,windows-host,python scripts/validar_sesion.py --sesion datos\wg_20261210_1607,0
+2026-12-10T21:25:27Z,windows-host,python por_variable.py datos\wg_20261210_1607,0
+2026-12-10T21:25:28Z,vm-cliente,sudo dmesg | grep -ci 'soft lockup'; true,0
+2026-12-10T21:25:28Z,vm-wireguard,sudo dmesg | grep -ci 'soft lockup'; true,0

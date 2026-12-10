@@ -44,14 +44,18 @@ def pruebas(tipo):
 
 thr, ret = [], []
 for r, n, c, d in pruebas("tcp"):
+    k = 0
     for i in d.get("intervals", []):
         s = i["sum"]
         base = [r, n, c, round(s["start"], 3), round(s["seconds"], 6)]
         om = "SI" if s.get("omitted") else "NO"
-        thr.append(base + [s["bytes"], s["bits_per_second"], om])
+        # la etiqueta "start" de iperf3 se corre cuando el primer intervalo medido dura 2 s: se numera por orden
+        seg = None if om == "SI" else k
+        k += om == "NO"
+        thr.append(base + [s["bytes"], s["bits_per_second"], om, seg])
         ret.append(base + [s.get("retransmits"), om])
 cab = ["ronda", "concurrencia", "cliente", "segundo_inicio", "duracion_s"]
-escribir("1.1_throughput.csv", cab + ["bytes", "bits_por_segundo", "omitido"], thr)
+escribir("1.1_throughput.csv", cab + ["bytes", "bits_por_segundo", "omitido", "segundo_medido"], thr)
 
 jit, per = [], []
 for r, n, c, d in pruebas("udp"):

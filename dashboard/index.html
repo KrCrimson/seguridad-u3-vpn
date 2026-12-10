@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard de corridas VPN</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:1000px;margin:1.5rem auto;padding:0 1rem;color:#1a1a1a}
+nav button{font:inherit;padding:.4rem 1rem;border:1px solid #bbb;background:#f4f4f4;cursor:pointer}
+nav button.on{background:#1f4e79;color:#fff;border-color:#1f4e79}
+.t{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:.5rem 0 1.5rem}
+td,th{border-bottom:1px solid #ddd;padding:.35rem .6rem;text-align:right}td:first-child,th:first-child{text-align:left}
+td.mejor{background:#dff2df;font-weight:600}
+.bar{height:14px;background:#1f4e79;display:inline-block;vertical-align:middle}
+svg{width:100%;height:220px;border:1px solid #ddd}.nota{color:#666;font-size:13px}
+</style>
+</head>
+<body>
+<p><a href="../index.html">Inicio del proyecto</a></p>
+<h1>Corridas: 30 conexiones concurrentes</h1>
+<p class="nota">15 s medidos por prueba (+5 s descartados) y 10 rondas por VPN. La ronda 0 (calentamiento) no entra en los resúmenes, y CPU y RAM cuentan solo los segundos con carga.
+Los archivos descargables son los datos crudos; las tablas de esta página los resumen para compararlos.</p>
+<nav id="nav"></nav>
+<main id="main">Cargando datos…</main>
+<h2>Cómo se procesa</h2>
+<ol>
+<li>30 contenedores Docker en la VM cliente, cada uno con su propia identidad VPN, ejecutan <code>iperf3</code> a la vez.</li>
+<li>El servidor VPN registra cada segundo sus contadores del núcleo (CPU, RAM, red) y hace ping al primer cliente.</li>
+<li><code>extraer_concurrencia.py</code> convierte los JSON y registros en CSV; <code>validar_sesion.py</code> aprueba o rechaza la sesión.</li>
+<li><code>por_variable.py</code> reparte los datos crudos en un archivo por variable de la tesis.</li>
+</ol>
+<script>
+const VPN = {wireguard:'WireGuard', openvpn:'OpenVPN', ipsec:'IPsec'};
+const ARCH = ['1.1_throughput','1.2_latencia','1.3_jitter','1.4_perdida','2.1_cpu_servidor','2.2_ram_servidor',
+              'apoyo_retransmisiones_tcp','apoyo_errores_red'];
+// [nombre, unidad, archivo, true si "más alto es mejor", muestras(filas)]
+const util = r => r.ronda !== '0' && r.ronda !== 'NA';
+const nums = (rs, c) => rs.map(r => r[c]).filter(v => v !== 'NA' && v !== '').map(Number);
+function porSegundo(rs){            // throughput total: suma de los clientes en el mismo segundo de la misma ronda
+  const m = {};
+  rs.filter(r => util(r) && r.omitido === 'NO' && +r.duracion_s >= .5).forEach(r => {
+    const k = r.ronda + '|' + r.concurrencia + '|' + Math.round(+r.segundo_inicio);
+    m[k] = (m[k] || 0) + r.bits_por_segundo / 1e6;
+  });
+  return Object.values(m);
+}
+function bajoCarga(rs){          // solo los segundos con carga TCP: sin la espera (4 s) ni el calentamiento (5 s) ni el cierre
+  const m = {};
+  rs.filter(r => util(r) && r.momento === 'tcp').forEach(r => (m[r.ronda] ||= []).push(r));
+  return Object.values(m).flatMap(f => f.slice(9, -2));
+}
+const VARS = [
+  ['1.1 Throughput total TCP','Mbps','1.1_throughput',true, porSegundo],
+  ['1.2 Latencia con carga','ms','1.2_latencia',false, rs => nums(rs.filter(r => util(r) && r.sentido==='cliente_a_servidor' && r.momento==='carga'),'rtt_ms')],
+  ['1.3 Jitter por cliente','ms','1.3_jitter',false, rs => nums(rs.filter(util),'jitter_ms')],
+  ['1.4 Pérdida por cliente','%','1.4_perdida',false, rs => nums(rs.filter(util),'perdida_pct')],
+  ['2.1 CPU del servidor (TCP)','%','2.1_cpu_servidor',false, rs => nums(bajoCarga(rs),'cpu_total_pct')],
+  ['2.2 RAM usada del servidor (TCP)','MB','2.2_ram_servidor',false, rs => bajoCarga(rs).filter(r => r.ram_total_kb!=='NA').map(r => (r.ram_total_kb - r.ram_disponible_kb)/1024)],
+];
+function csv(t){ const [h, ...f] = t.trim().split(/\r?\n/).map(l => l.split(',')); return f.map(v => Object.fromEntries(h.map((k,i) => [k, v[i]]))); }
+function resumen(a){
+  if (!a.length) return null;
+  const s = [...a].sort((x,y) => x-y), q = p => { const i=(s.length-1)*p, l=Math.floor(i); return s[l] + (s[Math.ceil(i)]-s[l])*(i-l); };
+  return {n:s.length, min:s[0], med:q(.5), p95:q(.95), max:s[s.length-1]};
+}
+const f = x => x >= 100 ? x.toFixed(0) : x.toFixed(3);
+const datos = {};
+async function cargar(){
+  for (const p in VPN){
+    datos[p] = {};
+    await Promise.all(ARCH.map(async a => {
+      try { const r = await fetch(`../datos/${p}/variables/${a}.csv`); if (r.ok) datos[p][a] = csv(await r.text()); } catch {}
+    }));
+  }
+}
+const calc = (p, v) => datos[p][v[2]] ? resumen(v[4](datos[p][v[2]])) : null;
+function general(){
+  let h = '<h2>Resultados generales</h2><p class="nota">Mediana de cada variable. En verde, la mejor mediana entre las VPN que ya tienen datos; no es una prueba estadística.</p><div class="t"><table><tr><th>Variable' +
+          Object.values(VPN).map(n => `<th>${n}`).join('');
+  let barras = '';
+  for (const v of VARS){
+    const res = Object.keys(VPN).map(p => calc(p, v));
+    const meds = res.filter(Boolean).map(r => r.med);
+    const mejor = meds.length > 1 ? (v[3] ? Math.max(...meds) : Math.min(...meds)) : null;
+    h += `<tr><td>${v[0]} (${v[1]})` + res.map(r => r ? `<td class="${r.med===mejor?'mejor':''}">${f(r.med)}` : '<td>pendiente').join('');
+    if (meds.length){
+      const tope = Math.max(...meds) || 1;
+      barras += `<h3>${v[0]} (${v[1]}) — ${v[3]?'más es mejor':'menos es mejor'}</h3>` + Object.keys(VPN).map((p,i) =>
+        res[i] ? `<div>${VPN[p]} <span class="bar" style="width:${60*res[i].med/tope}%"></span> ${f(res[i].med)}</div>` : '').join('');
+    }
+  }
+  return h + '</table></div>' + barras;
+}
+function linea(vals){
+  const tope = Math.max(...vals) || 1;
+  const pts = vals.map((v,i) => `${(i/Math.max(vals.length-1,1)*990+5).toFixed(1)},${(210-v/tope*200).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 1000 220" preserveAspectRatio="none"><polyline fill="none" stroke="#1f4e79" stroke-width="1.5" points="${pts}"/></svg>`;
+}
+function protocolo(p){
+  if (!Object.keys(datos[p]).length) return `<h2>${VPN[p]}</h2><p>Pendiente: esta VPN todavía no tiene una corrida publicada.</p>`;
+  let h = `<h2>${VPN[p]}</h2><div class="t"><table><tr><th>Variable<th>Muestras<th>Mínimo<th>Mediana<th>P95<th>Máximo`;
+  for (const v of VARS){ const r = calc(p, v); h += `<tr><td>${v[0]} (${v[1]})` + (r ? `<td>${r.n}<td>${f(r.min)}<td>${f(r.med)}<td>${f(r.p95)}<td>${f(r.max)}` : '<td colspan="5">sin datos'); }
+  h += '</table></div>';
+  const thr = datos[p]['1.1_throughput'] ? porSegundo(datos[p]['1.1_throughput']) : [];
+  if (thr.length) h += `<h3>Throughput total, segundo a segundo (todas las rondas)</h3>${linea(thr)}<p class="nota">Máximo ${f(Math.max(...thr))} Mbps.</p>`;
+  h += '<h3>Datos crudos</h3><ul>' + Object.keys(datos[p]).sort().map(a => `<li><a href="../datos/${p}/variables/${a}.csv" download>${a}.csv</a> (${datos[p][a].length} filas)`).join('') + '</ul>';
+  return h;
+}
+function ver(k){
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  document.getElementById('main').innerHTML = k === 'general' ? general() : protocolo(k);
+}
+cargar().then(() => {
+  const nav = document.getElementById('nav');
+  for (const [k, n] of [['general','General'], ...Object.entries(VPN)]){
+    const b = document.createElement('button'); b.textContent = n; b.dataset.k = k; b.onclick = () => ver(k); nav.appendChild(b);
+  }
+  ver('general');
+});
+</script>
+</body>
+</html>

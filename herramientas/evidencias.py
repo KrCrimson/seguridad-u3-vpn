@@ -71,7 +71,7 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e2e7f1;
     for ancla, nombre, expl, figs, archivo, claves in METRICAS:
         extra = "".join(f'<span id="{k}"></span>' for k, v in ALIAS.items() if v == ancla)
         h.append(f'<section id="{ancla}">{extra}<h3>{nombre}</h3><p>{expl}</p>' +
-                 "".join(f'<img src="../documentos/figuras/{f}.png" alt="{nombre}" loading="lazy">' for f in figs))
+                 "".join(f'<img src="../documentos/figuras/{f}.png" alt="{nombre}">' for f in figs))
         h.append("<table><tr><th>Medida (mediana)" + "".join(f"<th>{n}" for n in b.VPN.values()) + "".join(
             "<tr><td>" + e({"base": "sin carga", "latu": "carga UDP", "lat": "carga TCP", "cpu": "carga TCP", "cpuu": "carga UDP"}.get(c, nombre)) +
             "".join(f"<td>{t.M(v, c)}" for v in b.VPN) for c in claves) + "</table>")

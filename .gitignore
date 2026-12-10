@@ -4,3 +4,7 @@ node_modules/
 *.key
 .env
 __pycache__/
+documentos/u3/Presentacion.p*
+documentos/u3/Resumen_WireGuard*
+documentos/u3/~$*
+documentos/u3/fuentes/

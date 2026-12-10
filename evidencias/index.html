@@ -1,0 +1,254 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evidencias</title><style>body{margin:0;font:15px/1.6 system-ui,'Segoe UI',sans-serif;background:#eef2f8;color:#131c31}
+header{background:linear-gradient(120deg,#0b1a36,#17385f);color:#fff;padding:1.6rem 1rem}header>div,main{max-width:1000px;margin:0 auto}
+header a{color:#bcdcff;margin-right:1rem;font-size:13px}main{padding:1rem 1rem 4rem}section{background:#fff;border:1px solid #e2e7f1;border-radius:16px;padding:1.2rem 1.4rem;margin:1rem 0;scroll-margin-top:1rem}
+h2{margin:1.8rem 0 .2rem}h3{margin:.1rem 0 .4rem}img{max-width:100%;border:1px solid #e2e7f1;border-radius:10px;margin:.5rem 0}
+pre{background:#0f1830;color:#dbe6ff;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:12px;line-height:1.45}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e2e7f1;padding:.4rem .6rem;text-align:right}td:first-child,th:first-child{text-align:left}
+.indice a{display:inline-block;background:#fff;border:1px solid #d5ddec;border-radius:99px;padding:.25rem .9rem;margin:.2rem;text-decoration:none}a{color:#1d5fb8}summary{cursor:pointer;font-weight:600}</style></head><body><header><div><a href="../index.html">← Inicio</a><a href="../dashboard/">Dashboard</a>
+<h1>Evidencias del experimento</h1><p>Organizadas por métrica y por máquina virtual. Todo sale de las tres sesiones aprobadas del 10/12/2026.</p></div></header><main>
+<h2>Por métrica</h2><p class="indice"><a href="#m-thr">Velocidad (throughput)</a><a href="#m-lat">Latencia</a><a href="#m-jit">Jitter</a><a href="#m-per">Pérdida de paquetes</a><a href="#m-cpu">CPU del servidor</a><a href="#m-ram">Memoria del servidor</a><a href="#m-ret">Retransmisiones TCP</a></p><h2>Por máquina virtual</h2><p class="indice"><a href="#vm-cliente">vm-cliente</a><a href="#vm-wireguard">vm-wireguard</a><a href="#vm-openvpn">vm-openvpn</a><a href="#vm-ipsec">vm-ipsec</a></p><section id="m-thr"><h3>Velocidad (throughput)</h3><p>Datos que pasan por segundo, medidos por iperf3 en cada cliente.</p><img src="../documentos/figuras/thr.png" alt="Velocidad (throughput)" loading="lazy"><img src="../documentos/figuras/thr_tiempo.png" alt="Velocidad (throughput)" loading="lazy"><img src="../documentos/figuras/clientes.png" alt="Velocidad (throughput)" loading="lazy"><table><tr><th>Medida (mediana)<th>WireGuard<th>OpenVPN<th>IPsec<tr><td>Velocidad (throughput)<td>1 899<td>439<td>994</table><details><summary>WireGuard: datos crudos</summary><p><a href="../datos/wireguard/variables/1.1_throughput.csv" download>Descargar 1.1_throughput.csv</a></p><pre>sesion,ronda,concurrencia,cliente,segundo_inicio,duracion_s,bytes,bits_por_segundo,omitido,segundo_medido
+wg_20261210_1607,0,30,1,0,1.001016,10616832,84848448.21390162,SI,NA
+wg_20261210_1607,0,30,1,1.001,0.999916,7864320,62919844.19378215,SI,NA
+wg_20261210_1607,0,30,1,2.001,0.999968,7077888,56624916.4330118,SI,NA
+wg_20261210_1607,0,30,1,3.001,1.000024,8519680,68155806.9141305,SI,NA
+wg_20261210_1607,0,30,1,4.001,1.000009,8781824,70253963.88061583,SI,NA</pre></details><details><summary>OpenVPN: datos crudos</summary><p><a href="../datos/openvpn/variables/1.1_throughput.csv" download>Descargar 1.1_throughput.csv</a></p><pre>sesion,ronda,concurrencia,cliente,segundo_inicio,duracion_s,bytes,bits_por_segundo,omitido,segundo_medido
+ovpn_20261210_1636,0,30,1,0,1.000445,1572864,12577314.990715463,SI,NA
+ovpn_20261210_1636,0,30,1,1.0,0.99999,1441792,11534451.50115658,SI,NA
+ovpn_20261210_1636,0,30,1,2.0,1.000623,3801088,30389771.544687685,SI,NA
+ovpn_20261210_1636,0,30,1,3.001,0.999399,3407872,27279370.728127223,SI,NA
+ovpn_20261210_1636,0,30,1,1.0,2.00104,1048576,4192124.1335107833,NO,0</pre></details><details><summary>IPsec: datos crudos</summary><p><a href="../datos/ipsec/variables/1.1_throughput.csv" download>Descargar 1.1_throughput.csv</a></p><pre>sesion,ronda,concurrencia,cliente,segundo_inicio,duracion_s,bytes,bits_por_segundo,omitido,segundo_medido
+ipsec_20261210_1710,0,30,1,0,1.001113,3801088,30374895.00634167,SI,NA
+ipsec_20261210_1710,0,30,1,1.001,0.999466,3276800,26228405.916631646,SI,NA
+ipsec_20261210_1710,0,30,1,2.001,1.00037,3407872,27252891.731437877,SI,NA
+ipsec_20261210_1710,0,30,1,3.001,0.999825,4063232,32511545.4956574,SI,NA
+ipsec_20261210_1710,0,30,1,1.0,2.000836,3670016,14673931.063247234,NO,0</pre></details></section><section id="m-lat"><span id="m-latu"></span><h3>Latencia</h3><p>Ida y vuelta del ping desde el servidor al primer cliente, y del primer cliente al servidor.</p><img src="../documentos/figuras/lat.png" alt="Latencia" loading="lazy"><img src="../documentos/figuras/lat_caja.png" alt="Latencia" loading="lazy"><table><tr><th>Medida (mediana)<th>WireGuard<th>OpenVPN<th>IPsec<tr><td>sin carga<td>0,45<td>0,50<td>0,31<tr><td>carga UDP<td>0,29<td>1,44<td>0,20<tr><td>carga TCP<td>3,52<td>25,0<td>4,01</table><details><summary>WireGuard: datos crudos</summary><p><a href="../datos/wireguard/variables/1.2_latencia.csv" download>Descargar 1.2_latencia.csv</a></p><pre>sesion,sentido,ronda,momento,secuencia,epoch_s,rtt_ms
+wg_20261210_1607,cliente_a_servidor,0,base,1,1796936882.069477,0.432
+wg_20261210_1607,cliente_a_servidor,0,base,2,1796936882.288986,0.385
+wg_20261210_1607,cliente_a_servidor,0,base,3,1796936882.497384,0.341
+wg_20261210_1607,cliente_a_servidor,0,base,4,1796936882.722490,0.357
+wg_20261210_1607,cliente_a_servidor,0,base,5,1796936882.933803,0.376</pre></details><details><summary>OpenVPN: datos crudos</summary><p><a href="../datos/openvpn/variables/1.2_latencia.csv" download>Descargar 1.2_latencia.csv</a></p><pre>sesion,sentido,ronda,momento,secuencia,epoch_s,rtt_ms
+ovpn_20261210_1636,cliente_a_servidor,0,base,1,1796938602.116130,0.391
+ovpn_20261210_1636,cliente_a_servidor,0,base,2,1796938602.322726,0.970
+ovpn_20261210_1636,cliente_a_servidor,0,base,3,1796938602.524040,0.561
+ovpn_20261210_1636,cliente_a_servidor,0,base,4,1796938602.732109,0.416
+ovpn_20261210_1636,cliente_a_servidor,0,base,5,1796938602.940067,0.379</pre></details><details><summary>IPsec: datos crudos</summary><p><a href="../datos/ipsec/variables/1.2_latencia.csv" download>Descargar 1.2_latencia.csv</a></p><pre>sesion,sentido,ronda,momento,secuencia,epoch_s,rtt_ms
+ipsec_20261210_1710,cliente_a_servidor,0,base,1,1796940618.074857,0.286
+ipsec_20261210_1710,cliente_a_servidor,0,base,2,1796940618.319856,0.277
+ipsec_20261210_1710,cliente_a_servidor,0,base,3,1796940618.554760,0.256
+ipsec_20261210_1710,cliente_a_servidor,0,base,4,1796940618.760381,0.258
+ipsec_20261210_1710,cliente_a_servidor,0,base,5,1796940619.022043,0.311</pre></details></section><section id="m-jit"><h3>Jitter</h3><p>Variación del retardo en la prueba UDP.</p><img src="../documentos/figuras/jit.png" alt="Jitter" loading="lazy"><table><tr><th>Medida (mediana)<th>WireGuard<th>OpenVPN<th>IPsec<tr><td>Jitter<td>0,34<td>0,91<td>0,34</table><details><summary>WireGuard: datos crudos</summary><p><a href="../datos/wireguard/variables/1.3_jitter.csv" download>Descargar 1.3_jitter.csv</a></p><pre>sesion,ronda,concurrencia,cliente,jitter_ms
+wg_20261210_1607,0,30,1,0.246361760050605
+wg_20261210_1607,0,30,2,0.24741425932437616
+wg_20261210_1607,0,30,3,0.7055315188970895
+wg_20261210_1607,0,30,4,0.876613434021521
+wg_20261210_1607,0,30,5,0.2976469320437073</pre></details><details><summary>OpenVPN: datos crudos</summary><p><a href="../datos/openvpn/variables/1.3_jitter.csv" download>Descargar 1.3_jitter.csv</a></p><pre>sesion,ronda,concurrencia,cliente,jitter_ms
+ovpn_20261210_1636,0,30,1,0.704826923814088
+ovpn_20261210_1636,0,30,2,0.7233900714538726
+ovpn_20261210_1636,0,30,3,1.1006696371811138
+ovpn_20261210_1636,0,30,4,1.2765202485128813
+ovpn_20261210_1636,0,30,5,1.324122447612102</pre></details><details><summary>IPsec: datos crudos</summary><p><a href="../datos/ipsec/variables/1.3_jitter.csv" download>Descargar 1.3_jitter.csv</a></p><pre>sesion,ronda,concurrencia,cliente,jitter_ms
+ipsec_20261210_1710,0,30,1,0.43778278222260436
+ipsec_20261210_1710,0,30,2,0.26769587745329126
+ipsec_20261210_1710,0,30,3,0.6233678964023972
+ipsec_20261210_1710,0,30,4,0.2893865549276471
+ipsec_20261210_1710,0,30,5,0.3942019717724503</pre></details></section><section id="m-per"><h3>Pérdida de paquetes</h3><p>Paquetes UDP que no llegaron, por cliente y prueba.</p><img src="../documentos/figuras/per.png" alt="Pérdida de paquetes" loading="lazy"><table><tr><th>Medida (mediana)<th>WireGuard<th>OpenVPN<th>IPsec<tr><td>Pérdida de paquetes<td>0,00<td>0,21<td>0,00</table><details><summary>WireGuard: datos crudos</summary><p><a href="../datos/wireguard/variables/1.4_perdida.csv" download>Descargar 1.4_perdida.csv</a></p><pre>sesion,ronda,concurrencia,cliente,paquetes,perdidos,perdida_pct
+wg_20261210_1607,0,30,1,9142,0,0
+wg_20261210_1607,0,30,2,9139,0,0
+wg_20261210_1607,0,30,3,9138,0,0
+wg_20261210_1607,0,30,4,9138,0,0
+wg_20261210_1607,0,30,5,9138,0,0</pre></details><details><summary>OpenVPN: datos crudos</summary><p><a href="../datos/openvpn/variables/1.4_perdida.csv" download>Descargar 1.4_perdida.csv</a></p><pre>sesion,ronda,concurrencia,cliente,paquetes,perdidos,perdida_pct
+ovpn_20261210_1636,0,30,1,9006,35,0.38862980235398625
+ovpn_20261210_1636,0,30,2,9000,41,0.45555555555555555
+ovpn_20261210_1636,0,30,3,9008,59,0.6549733570159858
+ovpn_20261210_1636,0,30,4,9005,53,0.5885619100499723
+ovpn_20261210_1636,0,30,5,9009,36,0.3996003996003996</pre></details><details><summary>IPsec: datos crudos</summary><p><a href="../datos/ipsec/variables/1.4_perdida.csv" download>Descargar 1.4_perdida.csv</a></p><pre>sesion,ronda,concurrencia,cliente,paquetes,perdidos,perdida_pct
+ipsec_20261210_1710,0,30,1,9020,0,0
+ipsec_20261210_1710,0,30,2,9017,0,0
+ipsec_20261210_1710,0,30,3,9012,0,0
+ipsec_20261210_1710,0,30,4,9039,0,0
+ipsec_20261210_1710,0,30,5,9020,0,0</pre></details></section><section id="m-cpu"><h3>CPU del servidor</h3><p>Contadores de /proc/stat leídos cada segundo.</p><img src="../documentos/figuras/cpu.png" alt="CPU del servidor" loading="lazy"><img src="../documentos/figuras/cpu_tiempo.png" alt="CPU del servidor" loading="lazy"><table><tr><th>Medida (mediana)<th>WireGuard<th>OpenVPN<th>IPsec<tr><td>carga TCP<td>92,5<td>59,0<td>49,7<tr><td>carga UDP<td>74,6<td>78,7<td>65,0</table><details><summary>WireGuard: datos crudos</summary><p><a href="../datos/wireguard/variables/2.1_cpu_servidor.csv" download>Descargar 2.1_cpu_servidor.csv</a></p><pre>sesion,epoch_s,ronda,momento,cpu_user,cpu_nice,cpu_system,cpu_idle,cpu_iowait,cpu_irq,cpu_softirq,cpu_steal,cpu_total…
+wg_20261210_1607,1796936872,NA,NA,20452,2,237772,1077671,5057,0,186798,0,NA
+wg_20261210_1607,1796936873,NA,reposo,20454,2,237776,1077863,5057,0,186799,0,3.518
+wg_20261210_1607,1796936874,NA,reposo,20454,2,237776,1078057,5059,0,186800,0,0.508
+wg_20261210_1607,1796936875,NA,reposo,20454,2,237776,1078253,5059,0,186800,0,0.000
+wg_20261210_1607,1796936876,NA,reposo,20457,2,237780,1078442,5059,0,186800,0,3.571</pre></details><details><summary>OpenVPN: datos crudos</summary><p><a href="../datos/openvpn/variables/2.1_cpu_servidor.csv" download>Descargar 2.1_cpu_servidor.csv</a></p><pre>sesion,epoch_s,ronda,momento,cpu_user,cpu_nice,cpu_system,cpu_idle,cpu_iowait,cpu_irq,cpu_softirq,cpu_steal,cpu_total…
+ovpn_20261210_1636,1796938592,NA,NA,298,2,440,12004,3812,0,91,0,NA
+ovpn_20261210_1636,1796938593,NA,reposo,300,2,444,12185,3821,0,92,0,3.553
+ovpn_20261210_1636,1796938594,NA,reposo,300,2,445,12380,3823,0,92,0,0.505
+ovpn_20261210_1636,1796938595,NA,reposo,300,2,445,12576,3823,0,93,0,0.508
+ovpn_20261210_1636,1796938596,NA,reposo,303,2,449,12765,3823,0,93,0,3.571</pre></details><details><summary>IPsec: datos crudos</summary><p><a href="../datos/ipsec/variables/2.1_cpu_servidor.csv" download>Descargar 2.1_cpu_servidor.csv</a></p><pre>sesion,epoch_s,ronda,momento,cpu_user,cpu_nice,cpu_system,cpu_idle,cpu_iowait,cpu_irq,cpu_softirq,cpu_steal,cpu_total…
+ipsec_20261210_1710,1796940608,NA,NA,355,1,472,12552,3660,0,100,0,NA
+ipsec_20261210_1710,1796940609,NA,reposo,357,1,475,12743,3660,0,100,0,2.551
+ipsec_20261210_1710,1796940610,NA,reposo,358,1,475,12939,3660,0,100,0,0.508
+ipsec_20261210_1710,1796940611,NA,reposo,358,1,476,13130,3666,0,100,0,0.505
+ipsec_20261210_1710,1796940612,NA,reposo,360,1,479,13319,3667,0,101,0,3.061</pre></details></section><section id="m-ram"><h3>Memoria del servidor</h3><p>Memoria total y disponible de /proc/meminfo cada segundo.</p><img src="../documentos/figuras/ram.png" alt="Memoria del servidor" loading="lazy"><table><tr><th>Medida (mediana)<th>WireGuard<th>OpenVPN<th>IPsec<tr><td>Memoria del servidor<td>429<td>413<td>406</table><details><summary>WireGuard: datos crudos</summary><p><a href="../datos/wireguard/variables/2.2_ram_servidor.csv" download>Descargar 2.2_ram_servidor.csv</a></p><pre>sesion,epoch_s,ronda,momento,ram_total_kb,ram_disponible_kb
+wg_20261210_1607,1796936872,NA,NA,4009928,3585976
+wg_20261210_1607,1796936873,NA,reposo,4009928,3587208
+wg_20261210_1607,1796936874,NA,reposo,4009928,3587220
+wg_20261210_1607,1796936875,NA,reposo,4009928,3587220
+wg_20261210_1607,1796936876,NA,reposo,4009928,3595388</pre></details><details><summary>OpenVPN: datos crudos</summary><p><a href="../datos/openvpn/variables/2.2_ram_servidor.csv" download>Descargar 2.2_ram_servidor.csv</a></p><pre>sesion,epoch_s,ronda,momento,ram_total_kb,ram_disponible_kb
+ovpn_20261210_1636,1796938592,NA,NA,4009928,3549988
+ovpn_20261210_1636,1796938593,NA,reposo,4009928,3553708
+ovpn_20261210_1636,1796938594,NA,reposo,4009928,3553588
+ovpn_20261210_1636,1796938595,NA,reposo,4009928,3553368
+ovpn_20261210_1636,1796938596,NA,reposo,4009928,3554112</pre></details><details><summary>IPsec: datos crudos</summary><p><a href="../datos/ipsec/variables/2.2_ram_servidor.csv" download>Descargar 2.2_ram_servidor.csv</a></p><pre>sesion,epoch_s,ronda,momento,ram_total_kb,ram_disponible_kb
+ipsec_20261210_1710,1796940608,NA,NA,4009928,3601100
+ipsec_20261210_1710,1796940609,NA,reposo,4009928,3602608
+ipsec_20261210_1710,1796940610,NA,reposo,4009928,3602608
+ipsec_20261210_1710,1796940611,NA,reposo,4009928,3602632
+ipsec_20261210_1710,1796940612,NA,reposo,4009928,3610832</pre></details></section><section id="m-ret"><h3>Retransmisiones TCP</h3><p>Segmentos reenviados que reporta iperf3.</p><img src="../documentos/figuras/ret.png" alt="Retransmisiones TCP" loading="lazy"><table><tr><th>Medida (mediana)<th>WireGuard<th>OpenVPN<th>IPsec<tr><td>Retransmisiones TCP<td>32 076<td>10 267<td>1 176</table><details><summary>WireGuard: datos crudos</summary><p><a href="../datos/wireguard/variables/apoyo_retransmisiones_tcp.csv" download>Descargar apoyo_retransmisiones_tcp.csv</a></p><pre>sesion,ronda,concurrencia,cliente,segundo_inicio,duracion_s,retransmisiones,omitido
+wg_20261210_1607,0,30,1,0,1.001016,86,SI
+wg_20261210_1607,0,30,1,1.001,0.999916,116,SI
+wg_20261210_1607,0,30,1,2.001,0.999968,45,SI
+wg_20261210_1607,0,30,1,3.001,1.000024,76,SI
+wg_20261210_1607,0,30,1,4.001,1.000009,105,SI</pre></details><details><summary>OpenVPN: datos crudos</summary><p><a href="../datos/openvpn/variables/apoyo_retransmisiones_tcp.csv" download>Descargar apoyo_retransmisiones_tcp.csv</a></p><pre>sesion,ronda,concurrencia,cliente,segundo_inicio,duracion_s,retransmisiones,omitido
+ovpn_20261210_1636,0,30,1,0,1.000445,36,SI
+ovpn_20261210_1636,0,30,1,1.0,0.99999,28,SI
+ovpn_20261210_1636,0,30,1,2.0,1.000623,29,SI
+ovpn_20261210_1636,0,30,1,3.001,0.999399,36,SI
+ovpn_20261210_1636,0,30,1,1.0,2.00104,25,NO</pre></details><details><summary>IPsec: datos crudos</summary><p><a href="../datos/ipsec/variables/apoyo_retransmisiones_tcp.csv" download>Descargar apoyo_retransmisiones_tcp.csv</a></p><pre>sesion,ronda,concurrencia,cliente,segundo_inicio,duracion_s,retransmisiones,omitido
+ipsec_20261210_1710,0,30,1,0,1.001113,19,SI
+ipsec_20261210_1710,0,30,1,1.001,0.999466,0,SI
+ipsec_20261210_1710,0,30,1,2.001,1.00037,0,SI
+ipsec_20261210_1710,0,30,1,3.001,0.999825,0,SI
+ipsec_20261210_1710,0,30,1,1.0,2.000836,0,NO</pre></details></section><section id="vm-cliente"><h3>vm-cliente</h3><p>Aloja los 30 contenedores. 4 vCPU, 4048 MB, disco de 20 GB, 192.168.1.110.<br>Ubuntu 24.04.4 LTS, núcleo 6.8.0-147, Docker 29.1.3, iperf3 3.17.1 en los contenedores, Python 3.12.3.</p><details><summary>Consumo de los contenedores antes de la carga (WireGuard)</summary><p><a href="../datos/wireguard/sesion/logs/cliente/docker_stats_ronda0_N30.csv">Abrir el archivo completo</a></p><pre>wgc30,0.00%,360KiB / 3.777GiB
+wgc29,0.00%,368KiB / 3.777GiB
+wgc28,0.00%,368KiB / 3.777GiB
+wgc27,0.00%,360KiB / 3.777GiB
+wgc26,0.00%,364KiB / 3.777GiB
+wgc25,0.00%,364KiB / 3.777GiB</pre></details><details><summary>Bitácora de las pruebas lanzadas (WireGuard)</summary><p><a href="../datos/wireguard/sesion/bitacora_cliente.csv">Abrir el archivo completo</a></p><pre>sesion,ronda,nivel,prueba,hora_inicio_utc,hora_fin_utc,clientes_lanzados,salidas_completas,estado
+wg_20261210_1607,0,30,pingbase,2026-12-10T21:07:58.372Z,2026-12-10T21:08:02.485Z,30,1,OK
+wg_20261210_1607,0,30,tcp,2026-12-10T21:08:12.496Z,2026-12-10T21:08:37.226Z,30,30,OK
+wg_20261210_1607,0,30,udp,2026-12-10T21:08:47.243Z,2026-12-10T21:09:11.784Z,30,31,OK
+wg_20261210_1607,1,30,pingbase,2026-12-10T21:09:21.870Z,2026-12-10T21:09:26.072Z,30,1,OK</pre></details><details><summary>Registro del orquestador (WireGuard)</summary><p><a href="../datos/wireguard/sesion/logs/cliente/correr_sesion.log">Abrir el archivo completo</a></p><pre>2026-12-10T21:08:02.491Z ronda=0 N=30 pingbase salidas=1/1 OK
+2026-12-10T21:08:37.232Z ronda=0 N=30 tcp salidas=30/30 OK
+2026-12-10T21:09:11.790Z ronda=0 N=30 udp salidas=31/31 OK
+2026-12-10T21:09:26.078Z ronda=1 N=30 pingbase salidas=1/1 OK
+2026-12-10T21:10:00.636Z ronda=1 N=30 tcp salidas=30/30 OK</pre></details><details><summary>CPU y RAM de la máquina cliente, cada segundo (WireGuard)</summary><p><a href="../datos/wireguard/sesion/csv/recursos_1hz_cliente.csv">Abrir el archivo completo</a></p><pre>epoch_s,cpu_user,cpu_nice,cpu_system,cpu_idle,cpu_iowait,cpu_irq,cpu_softirq,cpu_steal,ram_total_kb,ram_disponible_kb…
+1796936872,392268,1,164682,2131754,11596,0,375406,0,3960080,3278676,openvpn,9708,0,4859959104,420475204052,177004,190…
+1796936873,392268,1,164683,2132154,11596,0,375406,0,3960080,3278624,openvpn,9708,0,4859959964,420475204732,177004,190…
+1796936874,392269,1,164683,2132552,11596,0,375407,0,3960080,3278624,openvpn,9708,0,4859961054,420475205582,177004,190…</pre></details><details><summary>Consumo de los contenedores antes de la carga (OpenVPN)</summary><p><a href="../datos/openvpn/sesion/logs/cliente/docker_stats_ronda0_N30.csv">Abrir el archivo completo</a></p><pre>wgc30,0.00%,1.566MiB / 3.777GiB
+wgc29,0.01%,1.57MiB / 3.777GiB
+wgc28,0.00%,1.57MiB / 3.777GiB
+wgc27,0.00%,1.566MiB / 3.777GiB
+wgc26,0.01%,1.578MiB / 3.777GiB
+wgc25,0.01%,1.57MiB / 3.777GiB</pre></details><details><summary>Bitácora de las pruebas lanzadas (OpenVPN)</summary><p><a href="../datos/openvpn/sesion/bitacora_cliente.csv">Abrir el archivo completo</a></p><pre>sesion,ronda,nivel,prueba,hora_inicio_utc,hora_fin_utc,clientes_lanzados,salidas_completas,estado
+ovpn_20261210_1636,0,30,pingbase,2026-12-10T21:36:38.597Z,2026-12-10T21:36:42.687Z,30,1,OK
+ovpn_20261210_1636,0,30,tcp,2026-12-10T21:36:52.701Z,2026-12-10T21:37:17.211Z,30,30,OK
+ovpn_20261210_1636,0,30,udp,2026-12-10T21:37:27.235Z,2026-12-10T21:37:51.719Z,30,31,OK
+ovpn_20261210_1636,1,30,pingbase,2026-12-10T21:38:01.747Z,2026-12-10T21:38:05.920Z,30,1,OK</pre></details><details><summary>Registro del orquestador (OpenVPN)</summary><p><a href="../datos/openvpn/sesion/logs/cliente/correr_sesion.log">Abrir el archivo completo</a></p><pre>2026-12-10T21:36:42.693Z ronda=0 N=30 pingbase salidas=1/1 OK
+2026-12-10T21:37:17.217Z ronda=0 N=30 tcp salidas=30/30 OK
+2026-12-10T21:37:51.724Z ronda=0 N=30 udp salidas=31/31 OK
+2026-12-10T21:38:05.926Z ronda=1 N=30 pingbase salidas=1/1 OK
+2026-12-10T21:38:40.389Z ronda=1 N=30 tcp salidas=30/30 OK</pre></details><details><summary>CPU y RAM de la máquina cliente, cada segundo (OpenVPN)</summary><p><a href="../datos/openvpn/sesion/csv/recursos_1hz_cliente.csv">Abrir el archivo completo</a></p><pre>epoch_s,cpu_user,cpu_nice,cpu_system,cpu_idle,cpu_iowait,cpu_irq,cpu_softirq,cpu_steal,ram_total_kb,ram_disponible_kb…
+1796938592,460123,1,195086,2653935,14598,0,429900,0,3960080,3202168,charon,10876,1,5711590952,484737826392,514,631
+1796938593,460124,1,195086,2654331,14604,0,429901,0,3960080,3202312,charon,10876,1,5711591630,484737827220,514,631
+1796938594,460125,1,195087,2654723,14604,0,429901,0,3960080,3202312,charon,10876,1,5711592380,484737828312,514,631</pre></details><details><summary>Consumo de los contenedores antes de la carga (IPsec)</summary><p><a href="../datos/ipsec/sesion/logs/cliente/docker_stats_ronda0_N30.csv">Abrir el archivo completo</a></p><pre>wgc30,0.00%,3.586MiB / 3.777GiB
+wgc29,0.00%,3.586MiB / 3.777GiB
+wgc28,0.00%,3.566MiB / 3.777GiB
+wgc27,0.00%,3.555MiB / 3.777GiB
+wgc26,0.00%,3.574MiB / 3.777GiB
+wgc25,0.00%,3.574MiB / 3.777GiB</pre></details><details><summary>Bitácora de las pruebas lanzadas (IPsec)</summary><p><a href="../datos/ipsec/sesion/bitacora_cliente.csv">Abrir el archivo completo</a></p><pre>sesion,ronda,nivel,prueba,hora_inicio_utc,hora_fin_utc,clientes_lanzados,salidas_completas,estado
+ipsec_20261210_1710,0,30,pingbase,2026-12-10T22:10:14.610Z,2026-12-10T22:10:18.758Z,30,1,OK
+ipsec_20261210_1710,0,30,tcp,2026-12-10T22:10:28.776Z,2026-12-10T22:10:52.225Z,30,30,OK
+ipsec_20261210_1710,0,30,udp,2026-12-10T22:11:02.242Z,2026-12-10T22:11:26.829Z,30,31,OK
+ipsec_20261210_1710,1,30,pingbase,2026-12-10T22:11:36.859Z,2026-12-10T22:11:40.947Z,30,1,OK</pre></details><details><summary>Registro del orquestador (IPsec)</summary><p><a href="../datos/ipsec/sesion/logs/cliente/correr_sesion.log">Abrir el archivo completo</a></p><pre>2026-12-10T22:10:18.764Z ronda=0 N=30 pingbase salidas=1/1 OK
+2026-12-10T22:10:52.230Z ronda=0 N=30 tcp salidas=30/30 OK
+2026-12-10T22:11:26.835Z ronda=0 N=30 udp salidas=31/31 OK
+2026-12-10T22:11:40.953Z ronda=1 N=30 pingbase salidas=1/1 OK
+2026-12-10T22:12:14.405Z ronda=1 N=30 tcp salidas=30/30 OK</pre></details><details><summary>CPU y RAM de la máquina cliente, cada segundo (IPsec)</summary><p><a href="../datos/ipsec/sesion/csv/recursos_1hz_cliente.csv">Abrir el archivo completo</a></p><pre>epoch_s,cpu_user,cpu_nice,cpu_system,cpu_idle,cpu_iowait,cpu_irq,cpu_softirq,cpu_steal,ram_total_kb,ram_disponible_kb…
+1796940608,537498,1,211817,3321303,17444,0,463705,0,3960080,3152900,charon,9328,1,6139728207,505285617737,NA,NA
+1796940609,537499,1,211818,3321704,17445,0,463705,0,3960080,3152980,charon,9328,1,6139729275,505285618385,NA,NA
+1796940610,537499,1,211818,3322101,17445,0,463706,0,3960080,3152980,charon,9328,1,6139730205,505285619195,NA,NA</pre></details><p><a href="https://github.com/KrCrimson/seguridad-u3-vpn/tree/main/datos/wireguard/sesion">Todos los archivos de la sesión de WireGuard</a> · <a href="../datos/wireguard/sesion_wireguard.zip">descargar en .zip</a></p><p><a href="https://github.com/KrCrimson/seguridad-u3-vpn/tree/main/datos/openvpn/sesion">Todos los archivos de la sesión de OpenVPN</a> · <a href="../datos/openvpn/sesion_openvpn.zip">descargar en .zip</a></p><p><a href="https://github.com/KrCrimson/seguridad-u3-vpn/tree/main/datos/ipsec/sesion">Todos los archivos de la sesión de IPsec</a> · <a href="../datos/ipsec/sesion_ipsec.zip">descargar en .zip</a></p></section><section id="vm-wireguard"><h3>vm-wireguard</h3><p>Servidor WireGuard. 2 vCPU, 4096 MB, disco de 15 GB, 192.168.1.120, túnel 10.0.0.1.<br>Ubuntu 24.04.4 LTS, núcleo 6.8.0-147, wireguard-tools 1.0.20210914, iperf3 3.16, nginx 1.24.0.</p><details><summary>Resultado de la validación</summary><p><a href="../datos/wireguard/sesion/validacion.txt">Abrir el archivo completo</a></p><pre>VALIDACION DE SESION wg_20261210_1607 -&gt; APROBADA
+
+[OK] evidencia de hipervisor registrada
+[OK] scripts congelados: SHA-256 coincide
+[OK] todos los archivos crudos esperados existen
+[OK] JSON de iperf3 legibles, sin errores y con rangos válidos
+[OK] servidor: serie de 1 Hz sin huecos
+[OK] servidor: siempre &gt;= 30 peers con handshake reciente
+[OK] cliente: serie de 1 Hz sin huecos
+[OK] marcas de inicio y fin completas
+[OK] estado de la sesión: COMPLETA</pre></details><details><summary>Marcas de tiempo anotadas por nginx</summary><p><a href="../datos/wireguard/sesion/logs/servidor/nginx_marcas.log">Abrir el archivo completo</a></p><pre>2026-12-10T21:07:58+00:00	10.0.0.2	/marca/ini_r0_N30_pingbase	204	114	0.000
+2026-12-10T21:08:02+00:00	10.0.0.2	/marca/fin_r0_N30_pingbase	204	114	0.000
+2026-12-10T21:08:12+00:00	10.0.0.2	/marca/ini_r0_N30_tcp	204	114	0.000
+2026-12-10T21:08:37+00:00	10.0.0.2	/marca/fin_r0_N30_tcp	204	114	0.000
+2026-12-10T21:08:47+00:00	10.0.0.2	/marca/ini_r0_N30_udp	204	114	0.000</pre></details><details><summary>Ping del servidor al cliente</summary><p><a href="../datos/wireguard/sesion/logs/servidor/ping_servidor_cliente.txt">Abrir el archivo completo</a></p><pre>PING 10.0.0.11 (10.0.0.11) 56(84) bytes of data.
+[1796936872.241710] 64 bytes from 10.0.0.11: icmp_seq=1 ttl=64 time=0.491 ms
+[1796936872.447457] 64 bytes from 10.0.0.11: icmp_seq=2 ttl=64 time=0.371 ms
+[1796936872.655868] 64 bytes from 10.0.0.11: icmp_seq=3 ttl=64 time=0.658 ms
+[1796936872.863770] 64 bytes from 10.0.0.11: icmp_seq=4 ttl=64 time=0.592 ms
+[1796936873.071972] 64 bytes from 10.0.0.11: icmp_seq=5 ttl=64 time=0.492 ms</pre></details><details><summary>CPU y RAM del servidor, contadores crudos</summary><p><a href="../datos/wireguard/sesion/csv/recursos_1hz_servidor.csv">Abrir el archivo completo</a></p><pre>epoch_s,cpu_user,cpu_nice,cpu_system,cpu_idle,cpu_iowait,cpu_irq,cpu_softirq,cpu_steal,ram_total_kb,ram_disponible_kb…
+1796936872,20452,2,237772,1077671,5057,0,186798,0,4009928,3585976,NA,NA,126,417271138387,4846674687,405403128200,3372…
+1796936873,20454,2,237776,1077863,5057,0,186799,0,4009928,3587208,NA,NA,126,417271141335,4846677627,405403128840,3372…
+1796936874,20454,2,237776,1078057,5059,0,186800,0,4009928,3587220,NA,NA,126,417271142435,4846678307,405403129352,3372…
+1796936875,20454,2,237776,1078253,5059,0,186800,0,4009928,3587220,NA,NA,126,417271143705,4846679157,405403129992,3372…</pre></details><details><summary>Errores de red del servidor, contadores crudos</summary><p><a href="../datos/wireguard/sesion/csv/contadores_red_1hz_servidor.csv">Abrir el archivo completo</a></p><pre>epoch_s,nic_rx_errs_ctr,nic_rx_drop_ctr,nic_rx_fifo_ctr,nic_tx_errs_ctr,nic_tx_drop_ctr,nic_tx_fifo_ctr,nic_tx_colls_…
+1796936872,0,131,0,0,0,0,0,0,0,0,0,0,0,0,308979917,13786,13786,0,126
+1796936873,0,131,0,0,0,0,0,0,0,0,0,0,0,0,308979922,13786,13786,0,126
+1796936874,0,131,0,0,0,0,0,0,0,0,0,0,0,0,308979926,13786,13786,0,126</pre></details><p><a href="https://github.com/KrCrimson/seguridad-u3-vpn/tree/main/datos/wireguard/sesion">Todos los archivos de la sesión de WireGuard</a> · <a href="../datos/wireguard/sesion_wireguard.zip">descargar en .zip</a></p></section><section id="vm-openvpn"><h3>vm-openvpn</h3><p>Servidor OpenVPN. 2 vCPU, 4096 MB, disco de 15 GB, 192.168.1.130, túnel 10.8.0.1.<br>Ubuntu 24.04.4 LTS, núcleo 6.8.0-147, OpenVPN 2.6.19, iperf3 3.16, nginx 1.24.0.</p><details><summary>Resultado de la validación</summary><p><a href="../datos/openvpn/sesion/validacion.txt">Abrir el archivo completo</a></p><pre>VALIDACION DE SESION ovpn_20261210_1636 -&gt; APROBADA
+
+[OK] evidencia de hipervisor registrada
+[OK] scripts congelados: SHA-256 coincide
+[OK] todos los archivos crudos esperados existen
+[OK] JSON de iperf3 legibles, sin errores y con rangos válidos
+[OK] servidor: serie de 1 Hz sin huecos
+[OK] cliente: serie de 1 Hz sin huecos
+[OK] marcas de inicio y fin completas
+[OK] estado de la sesión: COMPLETA</pre></details><details><summary>Notas del entorno antes de medir</summary><p><a href="../datos/openvpn/sesion/logs/notas_entorno_openvpn.txt">Abrir el archivo completo</a></p><pre>Fecha UTC: 2026-12-10T21:35:37Z
+vm-openvpn VBox.log: 00:00:00.741676 HM: HMR3Init: VT-x w/ nested paging and unrestricted guest execution hw support …
+Servicios activos antes de detener (sin disable):
+  vm-cliente: openvpn-client@cliente.service loaded active running OpenVPN tunnel for cliente
+  vm-openvpn: openvpn-server@server.service loaded active running OpenVPN service for server
+Servicios activos despues:
+  vm-cliente: (ninguno)
+  vm-openvpn: (ninguno)</pre></details><details><summary>Marcas de tiempo anotadas por nginx</summary><p><a href="../datos/openvpn/sesion/logs/servidor/nginx_marcas.log">Abrir el archivo completo</a></p><pre>2026-12-10T21:36:38+00:00	10.8.0.10	/marca/ini_r0_N30_pingbase	204	114	0.000
+2026-12-10T21:36:42+00:00	10.8.0.10	/marca/fin_r0_N30_pingbase	204	114	0.000
+2026-12-10T21:36:52+00:00	10.8.0.10	/marca/ini_r0_N30_tcp	204	114	0.000
+2026-12-10T21:37:17+00:00	10.8.0.10	/marca/fin_r0_N30_tcp	204	114	0.000
+2026-12-10T21:37:27+00:00	10.8.0.10	/marca/ini_r0_N30_udp	204	114	0.000</pre></details><details><summary>Ping del servidor al cliente</summary><p><a href="../datos/openvpn/sesion/logs/servidor/ping_servidor_cliente.txt">Abrir el archivo completo</a></p><pre>PING 10.8.0.11 (10.8.0.11) 56(84) bytes of data.
+[1796938592.456681] 64 bytes from 10.8.0.11: icmp_seq=1 ttl=64 time=0.558 ms
+[1796938592.663217] 64 bytes from 10.8.0.11: icmp_seq=2 ttl=64 time=0.771 ms
+[1796938592.871323] 64 bytes from 10.8.0.11: icmp_seq=3 ttl=64 time=0.524 ms
+[1796938593.079716] 64 bytes from 10.8.0.11: icmp_seq=4 ttl=64 time=0.661 ms
+[1796938593.287331] 64 bytes from 10.8.0.11: icmp_seq=5 ttl=64 time=0.676 ms</pre></details><details><summary>CPU y RAM del servidor, contadores crudos</summary><p><a href="../datos/openvpn/sesion/csv/recursos_1hz_servidor.csv">Abrir el archivo completo</a></p><pre>epoch_s,cpu_user,cpu_nice,cpu_system,cpu_idle,cpu_iowait,cpu_irq,cpu_softirq,cpu_steal,ram_total_kb,ram_disponible_kb…
+1796938592,298,2,440,12004,3812,0,91,0,4009928,3549988,openvpn,13156,0,767863,260755,3007,3178
+1796938593,300,2,444,12185,3821,0,92,0,4009928,3553708,openvpn,13156,0,770859,263769,3427,3598
+1796938594,300,2,445,12380,3823,0,92,0,4009928,3553588,openvpn,13156,0,771651,264369,3763,3934
+1796938595,300,2,445,12576,3823,0,93,0,4009928,3553368,openvpn,13156,0,773391,265119,4183,4354</pre></details><details><summary>Errores de red del servidor, contadores crudos</summary><p><a href="../datos/openvpn/sesion/csv/contadores_red_1hz_servidor.csv">Abrir el archivo completo</a></p><pre>epoch_s,nic_rx_errs_ctr,nic_rx_drop_ctr,nic_rx_fifo_ctr,nic_tx_errs_ctr,nic_tx_drop_ctr,nic_tx_fifo_ctr,nic_tx_colls_…
+1796938592,0,2,0,0,0,0,0,0,0,0,0,0,0,0,417,0,0,0,0
+1796938593,0,2,0,0,0,0,0,0,0,0,0,0,0,0,427,0,0,0,0
+1796938594,0,2,0,0,0,0,0,0,0,0,0,0,0,0,432,0,0,0,0</pre></details><p><a href="https://github.com/KrCrimson/seguridad-u3-vpn/tree/main/datos/openvpn/sesion">Todos los archivos de la sesión de OpenVPN</a> · <a href="../datos/openvpn/sesion_openvpn.zip">descargar en .zip</a></p></section><section id="vm-ipsec"><h3>vm-ipsec</h3><p>Servidor IPsec. 2 vCPU, 4096 MB, disco de 15 GB, 192.168.1.140, túnel 10.9.0.1.<br>Ubuntu 24.04.4 LTS, núcleo 6.8.0-147, strongSwan 5.9.13, iperf3 3.16, nginx 1.24.0.</p><details><summary>Resultado de la validación</summary><p><a href="../datos/ipsec/sesion/validacion.txt">Abrir el archivo completo</a></p><pre>VALIDACION DE SESION ipsec_20261210_1710 -&gt; APROBADA
+
+[OK] evidencia de hipervisor registrada
+[OK] scripts congelados: SHA-256 coincide
+[OK] todos los archivos crudos esperados existen
+[OK] JSON de iperf3 legibles, sin errores y con rangos válidos
+[OK] servidor: serie de 1 Hz sin huecos
+[OK] cliente: serie de 1 Hz sin huecos
+[OK] marcas de inicio y fin completas
+[OK] estado de la sesión: COMPLETA</pre></details><details><summary>Notas del entorno antes de medir</summary><p><a href="../datos/ipsec/sesion/logs/notas_entorno_ipsec.txt">Abrir el archivo completo</a></p><pre>Fecha UTC: 2026-12-10T22:09:07Z
+vm-ipsec VBox.log: 00:00:00.700921 HM: HMR3Init: VT-x w/ nested paging and unrestricted guest execution hw support | …
+Servicios activos antes (sin disable):
+  vm-cliente: strongswan-starter.service loaded active running strongSwan IPsec IKEv1/IKEv2 daemon using ipsec.conf
+  vm-ipsec: strongswan-starter.service loaded active running strongSwan IPsec IKEv1/IKEv2 daemon using ipsec.conf
+Servicios activos despues:
+  vm-cliente: (ninguno)
+  vm-ipsec: (ninguno)</pre></details><details><summary>Marcas de tiempo anotadas por nginx</summary><p><a href="../datos/ipsec/sesion/logs/servidor/nginx_marcas.log">Abrir el archivo completo</a></p><pre>2026-12-10T22:10:14+00:00	192.168.1.110	/marca/ini_r0_N30_pingbase	204	114	0.000
+2026-12-10T22:10:18+00:00	192.168.1.110	/marca/fin_r0_N30_pingbase	204	114	0.000
+2026-12-10T22:10:28+00:00	192.168.1.110	/marca/ini_r0_N30_tcp	204	114	0.000
+2026-12-10T22:10:52+00:00	192.168.1.110	/marca/fin_r0_N30_tcp	204	114	0.000
+2026-12-10T22:11:02+00:00	192.168.1.110	/marca/ini_r0_N30_udp	204	114	0.000</pre></details><details><summary>Ping del servidor al cliente</summary><p><a href="../datos/ipsec/sesion/logs/servidor/ping_servidor_cliente.txt">Abrir el archivo completo</a></p><pre>PING 10.9.0.11 (10.9.0.11) from 10.9.0.1 : 56(84) bytes of data.
+[1796940608.641159] 64 bytes from 10.9.0.11: icmp_seq=1 ttl=64 time=0.384 ms
+[1796940608.842966] 64 bytes from 10.9.0.11: icmp_seq=2 ttl=64 time=0.303 ms
+[1796940609.050946] 64 bytes from 10.9.0.11: icmp_seq=3 ttl=64 time=0.319 ms
+[1796940609.258285] 64 bytes from 10.9.0.11: icmp_seq=4 ttl=64 time=0.304 ms
+[1796940609.466730] 64 bytes from 10.9.0.11: icmp_seq=5 ttl=64 time=0.315 ms</pre></details><details><summary>CPU y RAM del servidor, contadores crudos</summary><p><a href="../datos/ipsec/sesion/csv/recursos_1hz_servidor.csv">Abrir el archivo completo</a></p><pre>epoch_s,cpu_user,cpu_nice,cpu_system,cpu_idle,cpu_iowait,cpu_irq,cpu_softirq,cpu_steal,ram_total_kb,ram_disponible_kb…
+1796940608,355,1,472,12552,3660,0,100,0,4009928,3601100,charon,12672,0,317760,279359,NA,NA
+1796940609,357,1,475,12743,3660,0,100,0,4009928,3602608,charon,12672,0,320202,282259,NA,NA
+1796940610,358,1,475,12939,3660,0,100,0,4009928,3602608,charon,12672,0,321270,282907,NA,NA
+1796940611,358,1,476,13130,3666,0,100,0,4009928,3602632,charon,12672,0,322646,283855,NA,NA</pre></details><details><summary>Errores de red del servidor, contadores crudos</summary><p><a href="../datos/ipsec/sesion/csv/contadores_red_1hz_servidor.csv">Abrir el archivo completo</a></p><pre>epoch_s,nic_rx_errs_ctr,nic_rx_drop_ctr,nic_rx_fifo_ctr,nic_tx_errs_ctr,nic_tx_drop_ctr,nic_tx_fifo_ctr,nic_tx_colls_…
+1796940608,0,0,0,0,0,0,0,NA,NA,NA,NA,NA,NA,NA,160,0,0,0,0
+1796940609,0,0,0,0,0,0,0,NA,NA,NA,NA,NA,NA,NA,165,0,0,0,0
+1796940610,0,0,0,0,0,0,0,NA,NA,NA,NA,NA,NA,NA,169,0,0,0,0</pre></details><p><a href="https://github.com/KrCrimson/seguridad-u3-vpn/tree/main/datos/ipsec/sesion">Todos los archivos de la sesión de IPsec</a> · <a href="../datos/ipsec/sesion_ipsec.zip">descargar en .zip</a></p></section><script>function abrir(){const s=document.getElementById(location.hash.slice(1));if(s)s.querySelector('details')?.setAttribute('open','')}
+addEventListener('hashchange',abrir);abrir()</script></main></body></html>

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Comparación de WireGuard, OpenVPN e IPsec</title><style>
+<title>WireGuard, OpenVPN e IPsec con 30 clientes</title><style>
 body{margin:0;font:15px/1.6 system-ui,'Segoe UI',sans-serif;background:#f5f7fb;color:#172033}
 header{background:linear-gradient(120deg,#0f2547,#1f4e79 60%,#2f7dab);color:#fff;padding:2.2rem 1rem}
 header div,main{max-width:1040px;margin:0 auto}header h1{margin:0 0 .4rem;font-size:1.8rem}header p{margin:0;opacity:.85}
@@ -9,33 +9,34 @@ section{background:#fff;border:1px solid #e4e8f1;border-radius:14px;padding:1rem
 section.ancho{grid-column:1/-1}h2{font-size:1.05rem;margin:0 0 .5rem}ul{padding-left:1.1rem;margin:0}a{color:#1d5fb8}
 .boton{display:inline-block;background:#1f4e79;color:#fff;padding:.55rem 1.3rem;border-radius:9px;text-decoration:none}
 .pend{color:#9aa3b5}
-</style></head><body>
-<header><div><h1>Comparación de WireGuard, OpenVPN e IPsec</h1>
-<p>Proyecto de Unidad III · Seguridad de Tecnología de Información · Universidad Privada de Tacna</p></div></header>
+table{width:100%;border-collapse:collapse}td{padding:.4rem 0;border-bottom:1px solid #eef1f7}td+td{text-align:right;white-space:nowrap}</style></head><body>
+<header><div><h1>WireGuard, OpenVPN e IPsec con 30 clientes a la vez</h1>
+<p>Sebastian Rodrigo Arce Bracamonte · Mario Antonio Flores Ramos<br>
+Proyecto de Unidad III · Seguridad de Tecnología de Información · Universidad Privada de Tacna · 2026</p></div></header>
 <main>
-<section class="ancho"><h2>Resultados de las corridas</h2><p>30 conexiones concurrentes por VPN: cuál rinde mejor y los datos crudos de cada una.</p>
-<a class="boton" href="dashboard/index.html">Abrir el dashboard</a></section>
-<section><h2>Documentos</h2><ul>
-<li data-doc='documentos/u3/Informe_U3.docx'>Informe del proyecto: <span class=pend>se publica con los resultados</span></li>
-<li data-doc='documentos/u3/Articulo_IMRD.docx'>Artículo IMRD: <span class=pend>se publica con los resultados</span></li>
-<li data-doc='documentos/u3/Presentacion.pptx'>Presentación: <span class=pend>se publica con los resultados</span></li>
-<li>Informe de diseño, Unidad II: <a href="documentos/Articulo_Unidad_II_Comparacion_VPN_Diseno.pdf">PDF</a> · <a href="documentos/Articulo_Unidad_II_Comparacion_VPN_Diseno.docx">Word</a></li></ul></section>
-<section><h2>Manuales</h2><ul>
-<li data-doc='documentos/u3/Manual_Despliegue.docx'>Manual de despliegue: <span class=pend>se publica con los resultados</span></li>
-<li data-doc='documentos/u3/Manual_Usuario.docx'>Manual de usuario: <span class=pend>se publica con los resultados</span></li></ul></section>
-<section><h2>Código de la corrida</h2><ul>
-<li>Plan de ejecución: <a href="codigo/corrida_30/PLAN_30.md">WireGuard</a> · <a href="codigo/corrida_30/PLAN_OPENVPN.md">OpenVPN</a> · <a href="codigo/corrida_30/PLAN_IPSEC.md">IPsec</a></li>
-<li>Montaje de OpenVPN: <a href="codigo/corrida_30/openvpn/ovpn_servidor.sh">servidor</a> y <a href="codigo/corrida_30/openvpn/ovpn_clientes.sh">clientes</a></li>
-<li>Montaje de IPsec: <a href="codigo/corrida_30/ipsec/ipsec_servidor.sh">servidor</a> y <a href="codigo/corrida_30/ipsec/ipsec_clientes.sh">clientes</a></li>
-<li><a href="codigo/corrida_30/scripts/correr_sesion.sh">Orquestador en el cliente</a></li>
-<li><a href="codigo/corrida_30/scripts/registrador.py">Registro de datos en el servidor y cliente</a></li>
-<li><a href="codigo/corrida_30/docker/Dockerfile">Docker: imagen del cliente</a> y <a href="codigo/corrida_30/docker/carga_cliente.sh">script de carga</a></li>
-<li><a href="codigo/corrida_30/scripts/extraer_concurrencia.py">Extracción</a>, <a href="codigo/corrida_30/scripts/validar_sesion.py">validación</a> y <a href="codigo/corrida_30/por_variable.py">reparto por variable</a></li></ul></section>
+<section class="ancho"><h2>Resultados y evidencias</h2><p>Compara las tres VPN, mira cada métrica y descarga los datos crudos.</p>
+<a class="boton" href="dashboard/">Abrir el dashboard</a> &nbsp; <a class="boton" href="evidencias/">Ver las evidencias</a></section>
+<section><h2>Documentos</h2><table>
+<tr><td>Informe del proyecto<td><a href="documentos/u3/Informe_U3.pdf">PDF</a> · <a href="documentos/u3/Informe_U3.docx">Word</a>
+<tr><td>Artículo IMRD<td><a href="documentos/u3/Articulo_IMRD.pdf">PDF</a> · <a href="documentos/u3/Articulo_IMRD.docx">Word</a>
+<tr><td>Presentación<td><a href="documentos/u3/Presentacion_U3.pdf">PDF</a> · <a href="documentos/u3/Presentacion_U3.pptx">PowerPoint</a>
+<tr><td>Manual de despliegue<td><a href="documentos/u3/Manual_Despliegue.pdf">PDF</a> · <a href="documentos/u3/Manual_Despliegue.docx">Word</a>
+<tr><td>Manual de usuario<td><a href="documentos/u3/Manual_Usuario.pdf">PDF</a> · <a href="documentos/u3/Manual_Usuario.docx">Word</a>
+<tr><td>Anexo de evidencias<td><a href="documentos/u3/Anexo_Evidencias.pdf">PDF</a> · <a href="documentos/u3/Anexo_Evidencias.docx">Word</a>
+<tr><td>Resumen en una hoja<td><a href="documentos/u3/Resumen_3_VPN.pdf">PDF</a>
+<tr><td>Informe de diseño, Unidad II<td><a href="documentos/Articulo_Unidad_II_Comparacion_VPN_Diseno.pdf">PDF</a> · <a href="documentos/Articulo_Unidad_II_Comparacion_VPN_Diseno.docx">Word</a>
+</table></section>
+<section><h2>Evidencias por métrica</h2><ul>
+<li><a href="evidencias/#m-thr">Velocidad</a></li><li><a href="evidencias/#m-lat">Latencia</a></li><li><a href="evidencias/#m-jit">Jitter</a> y <a href="evidencias/#m-per">pérdida</a></li>
+<li><a href="evidencias/#m-cpu">CPU</a> y <a href="evidencias/#m-ram">memoria</a></li><li><a href="evidencias/#m-ret">Retransmisiones</a></li></ul></section>
+<section><h2>Evidencias por máquina virtual</h2><ul>
+<li><a href="evidencias/#vm-cliente">vm-cliente</a></li><li><a href="evidencias/#vm-wireguard">vm-wireguard</a></li>
+<li><a href="evidencias/#vm-openvpn">vm-openvpn</a></li><li><a href="evidencias/#vm-ipsec">vm-ipsec</a></li></ul></section>
+<section><h2>Código</h2><ul>
+<li>Planes: <a href="codigo/corrida_30/PLAN_30.md">WireGuard</a> · <a href="codigo/corrida_30/PLAN_OPENVPN.md">OpenVPN</a> · <a href="codigo/corrida_30/PLAN_IPSEC.md">IPsec</a></li>
+<li>Cliente: <a href="codigo/corrida_30/scripts/correr_sesion.sh">orquestador</a>, <a href="codigo/corrida_30/docker/Dockerfile">Dockerfile</a> y <a href="codigo/corrida_30/docker/carga_cliente.sh">carga</a></li>
+<li>Servidor y registro: <a href="codigo/corrida_30/scripts/servidor_iperf3.sh">receptores</a> y <a href="codigo/corrida_30/scripts/registrador.py">registrador</a></li>
+<li>OpenVPN: <a href="codigo/corrida_30/openvpn/ovpn_servidor.sh">servidor</a> y <a href="codigo/corrida_30/openvpn/ovpn_clientes.sh">clientes</a> · IPsec: <a href="codigo/corrida_30/ipsec/ipsec_servidor.sh">servidor</a> y <a href="codigo/corrida_30/ipsec/ipsec_clientes.sh">clientes</a></li>
+<li>Procesamiento: <a href="codigo/corrida_30/scripts/extraer_concurrencia.py">extracción</a>, <a href="codigo/corrida_30/scripts/validar_sesion.py">validación</a> y <a href="codigo/corrida_30/por_variable.py">por variable</a></li></ul></section>
 <section><h2>Referencias</h2><p><a href="referencias/index.html">128 fuentes (82 en PDF)</a></p></section>
-</main>
-<script>
-document.querySelectorAll('[data-doc]').forEach(async li => {
-  try { if ((await fetch(li.dataset.doc, {method:'HEAD'})).ok) li.querySelector('span').outerHTML = `<a href="${li.dataset.doc}">descargar</a>`; } catch {}
-});
-</script>
-</body></html>
+</main></body></html>

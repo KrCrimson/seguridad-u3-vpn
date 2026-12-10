@@ -72,7 +72,7 @@ function bajoCarga(rs){       // segundos con carga TCP: sin la espera (4 s), ni
 const ping = (rs, m) => rs.filter(r => util(r) && r.sentido === 'servidor_a_cliente' && r.momento === m);
 // [clave, nombre, unidad, archivo, más es mejor (null = sin ganador), muestras(filas), explicación]
 const VARS = [
- ['thr','Velocidad total (throughput)','Mbps','1.1_throughput',true, rs => porSegundo(rs).map(x=>x.v), 'Lo que descargan los 30 clientes juntos en un segundo. Cuanto más alto, mejor.'],
+ ['thr','Velocidad total (throughput)','Mbps','1.1_throughput',true, rs => porSegundo(rs).map(x=>x.v), 'Lo que envían los 30 clientes juntos en un segundo. Cuanto más alto, mejor.'],
  ['lat','Latencia con carga TCP','ms','1.2_latencia',false, rs => nums(ping(rs,'tcp'),'rtt_ms'), 'Tiempo de ida y vuelta mientras la VPN está saturada. Es lo que nota una videollamada.'],
  ['latu','Latencia con carga UDP','ms','1.2_latencia',false, rs => nums(ping(rs,'udp'),'rtt_ms'), 'Tiempo de ida y vuelta con una carga ligera de 200 Mbps.'],
  ['jit','Jitter','ms','1.3_jitter',false, rs => nums(rs.filter(util),'jitter_ms'), 'Cuánto varía el retardo de un paquete a otro. Menos es más estable.'],

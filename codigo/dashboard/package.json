@@ -1,0 +1,12 @@
+{
+  "name": "vpn-30docker-dashboard",
+  "version": "1.0.0",
+  "description": "Dashboard ligero en Express para monitorear y generar trafico de 30 clientes Docker en WireGuard, OpenVPN e IPsec",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

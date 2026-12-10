@@ -1,0 +1,65 @@
+<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><style>body{font:16px/1.6 system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem}td,th{border-bottom:1px solid #ddd;padding:.4rem;text-align:left;vertical-align:top}table{border-collapse:collapse;width:100%}pre{white-space:pre-wrap}</style><title>Manual de usuario</title><h1>Manual de usuario</h1><p><a href=../index.html>Inicio</a></p><h2>1. Inicio Rápido</h2>
+<ol>
+<li>Enciende tus <strong>4 máquinas virtuales</strong> (<code>vm-wireguard</code>, <code>vm-openvpn</code>, <code>vm-ipsec</code>, <code>vm-cliente</code>) en <strong>Oracle VirtualBox</strong>.</li>
+<li>Abre PowerShell en <code>COMPARACION VPN\dashboard\</code> y ejecuta:
+   <code>powershell
+   npm start</code></li>
+<li>Abre <strong><code>http://localhost:4000</code></strong> en tu navegador <em>(usa una sola pestaña)</em>.</li>
+</ol>
+<hr />
+<h2>2. Secciones de la Interfaz Web</h2>
+<h3>A. Barra de Control Superior</h3>
+<ul>
+<li><strong>Estado:</strong> muestra <code>Inactivo</code> o <code>Generando tráfico...</code> (en verde mientras hay una prueba activa).</li>
+<li><strong>Historial (SQLite):</strong> permite elegir entre las corridas guardadas por fecha y hora. Por defecto carga automáticamente la última corrida ejecutada.</li>
+<li><strong>VPN:</strong> elige <code>Todas (3 VPNs)</code>, <code>WireGuard</code>, <code>OpenVPN</code> o <code>IPsec</code>.</li>
+<li><strong>Rondas:</strong> número de repeticiones por protocolo (<code>1</code>–<code>20</code>).</li>
+<li><em>Demostración rápida en clase:</em> <strong><code>1</code> ronda</strong> (~3–4 minutos para las 3 VPNs).</li>
+<li><em>Recolección completa:</em> <strong><code>10</code> rondas</strong>.</li>
+<li><strong>Duración (s):</strong> tiempo de saturación continua por ronda (por defecto <strong><code>15</code> s</strong>).</li>
+<li><strong>Conns / cliente:</strong> conexiones <code>asyncio</code> simultáneas dentro de cada contenedor (por defecto <strong><code>100</code></strong>, es decir <code>30 × 100 = 3,000</code> conexiones simultáneas por ronda).</li>
+<li><strong>Botón <code>Generar Tráfico</code>:</strong> ordena a <code>vm-cliente</code> levantar los 30 contenedores Docker, lanzar las conexiones simultáneas contra <code>/stream.bin</code> y registrar las métricas.</li>
+<li><strong>Botón <code>Detener</code>:</strong> cancela la prueba en curso y limpia los contenedores activos en <code>vm-cliente</code>.</li>
+<li><strong>Botón <code>Actualizar</code>:</strong> recarga los datos desde SQLite.</li>
+</ul>
+<h3>B. Monitor de Red en Vivo</h3>
+<ul>
+<li><strong>Curva global:</strong> muestra segundo a segundo <strong>Descarga (<code>Rx Mbps</code>)</strong>, <strong>Subida (<code>Tx Mbps</code>)</strong> y <strong>paquetes por segundo (<code>pps</code>)</strong> en <code>enp0s8</code>.</li>
+<li><strong>Tráfico en vivo por cliente (<code>vpn-c01</code>–<code>vpn-c30</code>):</strong> muestra 30 tarjetas en tiempo real con el <code>Rx Mbps</code> y <code>Tx Mbps</code> de cada contenedor mientras corre la prueba.</li>
+<li>Botón <strong><code>Monitor: EN VIVO / Pausado</code></strong> para pausar o reanudar la lectura en vivo.</li>
+</ul>
+<h3>C. Consola de Ejecución en Vivo</h3>
+<ul>
+<li>Muestra en tiempo real los mensajes de <code>vm-cliente</code> conforme levanta los 30 contenedores y termina cada ronda (<code>HTTP 200</code>, <code>Lat</code>, <code>CPU</code>, <code>Agregado Mbps</code>).</li>
+<li><strong>Actualización automática por ronda:</strong> cada vez que termina una ronda, el dashboard sincroniza los datos, los guarda en SQLite y actualiza todas las tablas y gráficos sin esperar al final.</li>
+</ul>
+<h3>D. Ganador Global y Tarjetas KPI</h3>
+<ul>
+<li><strong>Ganador Global:</strong> calcula un puntaje ponderado entre los protocolos evaluados y muestra qué VPN lideró en <strong>Mayor Throughput (<code>Mbps</code>)</strong>, <strong>Menor Latencia (<code>ms</code>)</strong>, <strong>Mayor Estabilidad (<code>% HTTP 200</code>)</strong> y <strong>Menor CPU Servidor (<code>%</code>)</strong>.</li>
+<li><strong>Tarjetas KPI:</strong> resumen comparativo de <code>WireGuard</code>, <code>OpenVPN</code> e <code>IPsec</code>.</li>
+</ul>
+<h3>E. Matriz por Cliente (<code>vpn-c01</code> a <code>vpn-c30</code>) y Detalle por Ronda</h3>
+<ul>
+<li><strong>Matriz y tabla de 30 clientes:</strong> pestañas por protocolo con código de color (<code>100%</code> verde, <code>80–99%</code> ámbar, <code>&lt;80%</code> rojo), tasa de éxito, <code>Throughput Ind. Medio (Mbps)</code>, <code>MiB</code> y errores (<code>ERR:Timeout</code>).</li>
+<li><strong>Detalle por Ronda:</strong> tabla con todos los indicadores de cada ronda (<code>HTTP 200</code>, <code>Throughput Ind.</code>, <code>Agregado</code>, <code>Latencia</code>, <code>Jitter</code>, <code>Pérdida</code>, <code>CPU</code>, <code>RAM</code>).</li>
+</ul>
+<h3>F. Registros Crudos Línea por Línea (SQLite · Sin Promedios)</h3>
+<ul>
+<li>Muestra las <strong>14 columnas completas</strong> de cada conexión individual (<code>Ronda</code>, <code>Cliente Docker</code>, <code>Conexión #</code>, <code>Protocolo</code>, <code>Bytes</code>, <code>Tiempo (ms)</code>, <code>Throughput (Mbps)</code>, <code>HTTP</code>, <code>Latencia (ms)</code>, <code>Jitter (ms)</code>, <code>Pérdida (%)</code>, <code>CPU (%)</code>, <code>RAM (%)</code>, <code>Agregado (Mbps)</code>), con filtro por VPN y paginación.</li>
+</ul>
+<h3>G. Historial de Pruebas Guardadas (SQLite por Fecha y Hora)</h3>
+<ul>
+<li>Lista todas las corridas almacenadas en <code>dashboard/vpn_metrics.db</code> con su <code>ID</code>, <code>Fecha y Hora</code>, <code>VPN</code>, <code>Rondas</code>, <code>Duración</code>, <code>Conns/cliente</code> y <code>Total Filas</code>. Pulsa <strong><code>Ver resultados</code></strong> en cualquier fila para consultar esa prueba histórica en toda la pantalla.</li>
+</ul>
+<hr />
+<h2>3. Archivos de Datos y Evidencias</h2>
+<ul>
+<li><strong>Base histórica:</strong> <code>COMPARACION VPN\dashboard\vpn_metrics.db</code> (SQLite).</li>
+<li><strong>Exportación CSV de la última corrida:</strong> <code>COMPARACION VPN\resultados_30docker_100conexiones.csv</code>.</li>
+</ul>
+<hr />
+<h2>4. Apagado al Terminar</h2>
+<ol>
+<li>Cierra la consola del dashboard con <code>Ctrl + C</code>.</li>
+<li>Apaga las 4 VMs desde VirtualBox.</li>
+</ol></html>

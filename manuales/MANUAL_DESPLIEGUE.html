@@ -1,0 +1,99 @@
+<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><style>body{font:16px/1.6 system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem}td,th{border-bottom:1px solid #ddd;padding:.4rem;text-align:left;vertical-align:top}table{border-collapse:collapse;width:100%}pre{white-space:pre-wrap}</style><title>Manual de despliegue</title><h1>Manual de despliegue</h1><p><a href=../index.html>Inicio</a></p><h2>1. Requisitos del Entorno</h2>
+<ul>
+<li><strong>Host (PC/Laptop Windows):</strong></li>
+<li>Oracle VirtualBox.</li>
+<li>Node.js (<code>v24+</code> con módulo nativo <code>node:sqlite</code> / <code>npm</code>) y OpenSSH Client (<code>ssh</code>, <code>scp</code>).</li>
+<li>RAM recomendada en el host: 12–16 GB (para ejecutar las 4 VMs simultáneamente con fluidez).</li>
+<li><strong>Red VirtualBox:</strong></li>
+<li><strong>Adaptador 1 (Adaptador Puente / Bridged):</strong> para acceso SSH/SCP desde Windows (<code>192.168.1.110</code>–<code>.140</code>).</li>
+<li><strong>Adaptador 2 (Red Interna <code>enp0s8</code>):</strong> subred <code>192.168.100.0/24</code> aislada para todo el tráfico VPN.</li>
+</ul>
+<hr />
+<h2>2. Arquitectura e Inventario de Máquinas Virtuales</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Máquina Virtual</th>
+<th style="text-align: left;">IP Gestión (Puente)</th>
+<th style="text-align: left;">IP Red Interna (<code>enp0s8</code>)</th>
+<th style="text-align: left;">IP Túnel Servidor</th>
+<th style="text-align: left;">Rol y Servicios Activos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>vm-cliente</code></strong></td>
+<td style="text-align: left;"><code>192.168.1.110</code></td>
+<td style="text-align: left;"><code>192.168.100.10</code></td>
+<td style="text-align: left;">Clientes (<code>10.0.0.11–40</code>, <code>10.8.0.x</code>, <code>10.9.0.64/26</code>)</td>
+<td style="text-align: left;"><code>docker.service</code>, imagen <code>vpn-client:latest</code> (Alpine 3.20), <code>/home/labuser/docker_vpn/docker_30_clientes.py</code> (<code>asyncio</code>, ~4 GB RAM, 2+ vCPUs)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>vm-wireguard</code></strong></td>
+<td style="text-align: left;"><code>192.168.1.120</code></td>
+<td style="text-align: left;"><code>192.168.100.20:51820</code></td>
+<td style="text-align: left;"><code>10.0.0.1/24</code></td>
+<td style="text-align: left;"><code>wg-quick@wg0</code> (30 peers), <code>nginx</code> (<code>worker_connections 4096</code>, <code>/var/www/html/stream.bin</code>), <code>sysstat</code> (~2 GB RAM, 2 vCPUs)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>vm-openvpn</code></strong></td>
+<td style="text-align: left;"><code>192.168.1.130</code></td>
+<td style="text-align: left;"><code>192.168.100.30:1194</code></td>
+<td style="text-align: left;"><code>10.8.0.1/24</code></td>
+<td style="text-align: left;"><code>openvpn-server@server</code> (<code>duplicate-cn</code>, <code>max-clients 60</code>), <code>nginx</code> (<code>worker_connections 4096</code>, <code>/stream.bin</code>), <code>sysstat</code> (~2 GB RAM, 2 vCPUs)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>vm-ipsec</code></strong></td>
+<td style="text-align: left;"><code>192.168.1.140</code></td>
+<td style="text-align: left;"><code>192.168.100.40</code></td>
+<td style="text-align: left;"><code>10.9.0.1/24</code></td>
+<td style="text-align: left;">StrongSwan (<code>ikev2-docker</code>, pool <code>10.9.0.64/26</code>), <code>nginx</code> (<code>worker_connections 4096</code>, <code>/stream.bin</code>), <code>sysstat</code> (~2 GB RAM, 2 vCPUs)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>3. Estructura del Proyecto en Windows</h2>
+<p>Ubicación principal: <code>COMPARACION VPN\</code></p>
+<ul>
+<li><code>dashboard/</code></li>
+<li><code>package.json</code> — Dependencia única: <code>express</code> (usa <code>node:sqlite</code> nativo de Node 24 para persistencia).</li>
+<li><code>server.js</code> — Backend Express, control SSH/SCP, telemetría en vivo cada <code>1.5 s</code> (<code>enp0s8</code> + <code>/proc/&lt;pid&gt;/net/dev</code> de los 30 contenedores) por SSE, cálculo de Ganador Global, métricas en <code>Mbps</code> y API SQLite (<code>/api/runs</code>, <code>/api/results</code>, <code>/api/raw</code>).</li>
+<li><code>vpn_metrics.db</code> — Base de datos SQLite con historial de corridas (<code>runs</code>) y registros crudos por conexión (<code>measurements</code>).</li>
+<li><code>askpass.bat</code> — Credencial desatendida para SSH/SCP hacia <code>vm-cliente</code>.</li>
+<li><code>public/index.html</code> — Interfaz web con Monitor de Red en Vivo (global y por cada uno de los 30 clientes), Ganador Global, KPIs, Matriz de 30 clientes, Detalle por Ronda, Registros Crudos (14 columnas) e Historial SQLite.</li>
+<li><code>resultados_30docker_100conexiones.csv</code> — Último CSV crudo sincronizado desde <code>vm-cliente</code>.</li>
+</ul>
+<hr />
+<h2>4. Pasos de Despliegue</h2>
+<h3>4.1 Despliegue inicial (en un equipo nuevo)</h3>
+<ol>
+<li>Importar las 4 VMs (<code>.ova</code>) en <strong>Oracle VirtualBox</strong>.</li>
+<li>Instalar <strong>Node.js v24+</strong> en Windows (requerido para <code>node:sqlite</code>).</li>
+<li>Instalar dependencias del dashboard:
+   <code>powershell
+   cd "COMPARACION VPN\dashboard"
+   npm install</code></li>
+<li><em>(Solo si el router del nuevo lugar usa otro rango distinto a <code>192.168.1.x</code>)</em>: verificar la IP puente de <code>vm-cliente</code> con <code>ip a</code> y actualizar <code>VM_HOST</code> en <code>dashboard/server.js</code>.</li>
+</ol>
+<h3>4.2 Arranque del sistema</h3>
+<ol>
+<li>Enciende las 4 VMs (<code>vm-wireguard</code>, <code>vm-openvpn</code>, <code>vm-ipsec</code>, <code>vm-cliente</code>) en <strong>Oracle VirtualBox</strong>.</li>
+<li>Espera ~25 segundos a que levanten <code>sshd</code>, <code>docker</code>, <code>wg0</code>, <code>openvpn</code>, <code>strongswan</code> y <code>nginx</code>.</li>
+<li>Inicia el dashboard Express en PowerShell y abre <strong><code>http://localhost:4000</code></strong>:
+   <code>powershell
+   cd "COMPARACION VPN\dashboard"
+   npm start</code></li>
+</ol>
+<h3>4.3 Apagado ordenado</h3>
+<ul>
+<li>Presiona <code>Ctrl + C</code> en la ventana del dashboard y apaga las 4 VMs desde VirtualBox.</li>
+</ul>
+<hr />
+<h2>5. Checklist de Evidencias para Presentación / Informe</h2>
+<ol>
+<li><strong>Topología y VMs activas:</strong> captura de VirtualBox mostrando las 4 VMs encendidas.</li>
+<li><strong>Contenedores concurrentes:</strong> captura de <code>docker ps</code> en <code>vm-cliente</code> mostrando los 30 contenedores (<code>vpn-c01</code> a <code>vpn-c30</code>) activos.</li>
+<li><strong>Tráfico real en servidor VPN:</strong> captura de <code>/var/log/nginx/access.log</code> mostrando peticiones <code>/stream.bin</code> desde las 30 IPs de túnel y <code>sudo wg show wg0</code> / <code>sudo iptraf-ng -i enp0s8</code>.</li>
+<li><strong>Dashboard en vivo:</strong> captura del <strong>Monitor de Red en Vivo</strong> (curva Rx/Tx Mbps + 30 tarjetas por cliente), <strong>Ganador Global</strong>, <strong>Tarjetas KPI</strong> y <strong>Registros Crudos Línea por Línea (14 columnas)</strong>.</li>
+<li><strong>Base de datos e historial:</strong> archivo <code>dashboard/vpn_metrics.db</code> (SQLite por fecha/hora) y <code>resultados_30docker_100conexiones.csv</code> (sin promedios).</li>
+</ol></html>

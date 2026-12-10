@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitor VPN · 30 Clientes Docker</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131a2e;
+      --border: #232d4b;
+      --text: #e6ebf5;
+      --muted: #8f9bb8;
+      --wg: #38bdf8;
+      --ovpn: #f59e0b;
+      --ipsec: #a855f7;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    .wrap { max-width: 1360px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px;
+    }
+    .title h1 { margin: 0; font-size: 1.25rem; }
+    .title p { margin: 4px 0 0; color: var(--muted); font-size: 0.85rem; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    label { font-size: 0.8rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+    select, input {
+      background: #0d1324; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 10px; font-size: 0.9rem;
+    }
+    button {
+      border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 600; cursor: pointer;
+      font-size: 0.9rem; transition: opacity .15s;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-run { background: #2563eb; color: #fff; }
+    .btn-stop { background: #dc2626; color: #fff; }
+    .btn-refresh { background: #1e293b; color: var(--text); border: 1px solid var(--border); }
+    .badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      background: #1e293b; color: var(--muted);
+    }
+    .badge.live { background: rgba(34,197,94,.18); color: var(--ok); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .kpi-item { background: #0d1324; border: 1px solid #1b2440; border-radius: 8px; padding: 9px 11px; }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); }
+    .kpi-val { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+    .terminal {
+      background: #070b14; border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.8rem;
+      height: 150px; overflow-y: auto; color: #cbd5e1; white-space: pre-wrap;
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tab {
+      background: #0d1324; color: var(--muted); border: 1px solid var(--border);
+      padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600;
+    }
+    .tab.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .client-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px;
+    }
+    .tile {
+      background: #0d1324; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+      border-left: 4px solid var(--ok);
+    }
+    .tile.warn { border-left-color: var(--warn); }
+    .tile.err { border-left-color: var(--err); }
+    .tile-name { font-weight: 700; font-size: 0.85rem; display: flex; justify-content: space-between; }
+    .tile-sub { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+    .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 14px; }
+    canvas { max-height: 300px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 12px; }
+    th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .table-wrap { max-height: 320px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="title">
+        <h1>Dashboard Comparativo VPN · 30 Clientes Docker</h1>
+        <p id="metaInfo">Cargando datos del CSV...</p>
+      </div>
+      <div class="controls">
+        <span id="statusBadge" class="badge">Inactivo</span>
+        <label>Historial (SQLite)
+          <select id="runSelect" style="max-width:210px;"></select>
+        </label>
+        <label>VPN
+          <select id="vpnSelect">
+            <option value="all">Todas (3 VPNs)</option>
+            <option value="wireguard">WireGuard</option>
+            <option value="openvpn">OpenVPN</option>
+            <option value="ipsec">IPsec</option>
+          </select>
+        </label>
+        <label>Rondas
+          <input id="roundsInput" type="number" min="1" max="20" value="10" style="width:70px" />
+        </label>
+        <label>Duración (s)
+          <input id="durationInput" type="number" min="5" max="60" value="15" style="width:76px" />
+        </label>
+        <label>Conns / cliente
+          <input id="connsInput" type="number" min="1" max="200" value="100" style="width:82px" />
+        </label>
+        <button id="btnRun" class="btn-run">Generar Tráfico</button>
+        <button id="btnStop" class="btn-stop" disabled>Detener</button>
+        <button id="btnRefresh" class="btn-refresh">Actualizar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Monitor de Red en Vivo</span>
+        <span style="display:flex;gap:12px;align-items:center;font-size:0.85rem;">
+          <span style="color:#38bdf8;">Rx: <strong id="liveRx">0.00</strong> Mbps (<span id="liveRxPps">0</span> pps)</span>
+          <span style="color:#22c55e;">Tx: <strong id="liveTx">0.00</strong> Mbps (<span id="liveTxPps">0</span> pps)</span>
+          <button id="btnTelemetry" class="btn-refresh" style="padding:5px 10px;font-size:0.78rem;">Monitor: Conectando...</button>
+        </span>
+      </h2>
+      <canvas id="chartLive" style="max-height:210px"></canvas>
+      <div style="margin-top:12px;">
+        <div style="font-size:0.82rem;color:var(--muted);margin-bottom:6px;">Tráfico en vivo por cliente Docker (`vpn-c01` – `vpn-c30`):</div>
+        <div id="liveClientsGrid" class="client-grid">
+          <span style="font-size:0.8rem;color:var(--muted);">Esperando contenedores activos...</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Ejecución en Vivo (vm-cliente · 192.168.1.110)</h2>
+      <div id="terminal" class="terminal">Listo para ejecutar pruebas o consultar el último CSV descargado.</div>
+    </div>
+
+    <div id="winnerBox" class="card" style="display:none;border-left:4px solid var(--ok);"></div>
+
+    <div id="kpis" class="kpis"></div>
+
+    <div class="card">
+      <h2>Rendimiento Individual por Cliente Docker (vpn-c01 a vpn-c30)</h2>
+      <div class="tabs">
+        <button class="tab active" data-proto="WireGuard">WireGuard</button>
+        <button class="tab" data-proto="OpenVPN">OpenVPN</button>
+        <button class="tab" data-proto="IPsec">IPsec</button>
+      </div>
+      <div id="clientGrid" class="client-grid"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>HTTP 200</th>
+              <th>Éxito (%)</th>
+              <th>Throughput Ind. Medio (Mbps)</th>
+              <th>Datos Transferidos (MiB)</th>
+              <th>Errores</th>
+            </tr>
+          </thead>
+          <tbody id="clientTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Detalle por Ronda (Todos los Indicadores)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Protocolo</th>
+              <th>Ronda</th>
+              <th>HTTP 200</th>
+              <th>Throughput Ind. (Mbps)</th>
+              <th>Agregado (Mbps)</th>
+              <th>Latencia (ms)</th>
+              <th>Jitter (ms)</th>
+              <th>Pérdida (%)</th>
+              <th>CPU Servidor (%)</th>
+              <th>RAM Servidor (%)</th>
+            </tr>
+          </thead>
+          <tbody id="roundTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="charts">
+      <div class="card">
+        <h2>Throughput Individual Medio por Cliente (Mbps)</h2>
+        <canvas id="chartClients"></canvas>
+      </div>
+      <div class="card">
+        <h2>Latencia Túnel por Ronda (ms)</h2>
+        <canvas id="chartLatency"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Registros Crudos Línea por Línea (SQLite · Sin Promedios)</span>
+        <span style="display:flex;gap:8px;align-items:center;font-size:0.82rem;">
+          <select id="rawVpnFilter" style="padding:4px 8px;font-size:0.82rem;">
+            <option value="all">Todas</option>
+            <option value="WireGuard">WireGuard</option>
+            <option value="OpenVPN">OpenVPN</option>
+            <option value="IPsec">IPsec</option>
+          </select>
+          <button id="btnRawPrev" class="btn-refresh" style="padding:4px 10px;font-size:0.78rem;">Anterior</button>
+          <span id="rawPageInfo" style="color:var(--muted);">0 / 0</span>
+          <button id="btnRawNext" class="btn-refresh" style="padding:4px 10px;font-size:0.78rem;">Siguiente</button>
+        </span>
+      </h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ronda</th>
+              <th>Cliente Docker</th>
+              <th>Conexión #</th>
+              <th>Protocolo</th>
+              <th>Bytes</th>
+              <th>Tiempo (ms)</th>
+              <th>Throughput (Mbps)</th>
+              <th>HTTP</th>
+              <th>Latencia (ms)</th>
+              <th>Jitter (ms)</th>
+              <th>Pérdida (%)</th>
+              <th>CPU (%)</th>
+              <th>RAM (%)</th>
+              <th>Agregado (Mbps)</th>
+            </tr>
+          </thead>
+          <tbody id="rawTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Historial de Pruebas Guardadas (SQLite por Fecha y Hora)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Fecha y Hora</th>
+              <th>VPN</th>
+              <th>Rondas</th>
+              <th>Duración (s)</th>
+              <th>Conns / cliente</th>
+              <th>Total Filas</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="historyTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let latestData = null;
+    let activeProto = "WireGuard";
+    let chartClients = null;
+    let chartLatency = null;
+    let chartLive = null;
+    let telemetryActive = false;
+
+    const btnTelemetry = document.getElementById("btnTelemetry");
+    const liveLabels = [];
+    const liveRxData = [];
+    const liveTxData = [];
+
+    function initLiveChart() {
+      if (typeof Chart === "undefined" || chartLive) return;
+      chartLive = new Chart(document.getElementById("chartLive"), {
+        type: "line",
+        data: {
+          labels: liveLabels,
+          datasets: [
+            {
+              label: "Descarga Rx (Mbps)",
+              data: liveRxData,
+              borderColor: "#38bdf8",
+              backgroundColor: "rgba(56,189,248,0.16)",
+              fill: true,
+              tension: 0.25,
+              pointRadius: 0,
+              borderWidth: 2,
+            },
+            {
+              label: "Subida Tx (Mbps)",
+              data: liveTxData,
+              borderColor: "#22c55e",
+              backgroundColor: "rgba(34,197,94,0.12)",
+              fill: true,
+              tension: 0.25,
+              pointRadius: 0,
+              borderWidth: 2,
+            },
+          ],
+        },
+        options: {
+          animation: false,
+          responsive: true,
+          plugins: { legend: { labels: { color: "#e6ebf5" } } },
+          scales: {
+            x: { ticks: { color: "#8f9bb8", maxTicksLimit: 10 } },
+            y: { beginAtZero: true, ticks: { color: "#8f9bb8" } },
+          },
+        },
+      });
+    }
+
+    function pushLivePoint(msg) {
+      function renderLiveClients(list) {
+      const box = document.getElementById("liveClientsGrid");
+      if (!list.length) {
+        box.innerHTML = `<span style="font-size:0.8rem;color:var(--muted);">Sin contenedores activos en este momento.</span>`;
+        return;
+      }
+      const maxVal = Math.max(1, ...list.map((c) => c.rxMbps + c.txMbps));
+      box.innerHTML = list.map((c) => {
+        const pct = Math.min(100, Math.round(((c.rxMbps + c.txMbps) / maxVal) * 100));
+        return `
+          <div class="tile" style="padding:6px 8px;">
+            <div class="tile-name"><span>${c.name}</span><span style="color:#38bdf8;">${c.rxMbps.toFixed(1)} Mbps</span></div>
+            <div class="tile-sub">Tx: ${c.txMbps.toFixed(2)} Mbps</div>
+            <div style="height:4px;background:#1b2440;border-radius:4px;margin-top:4px;overflow:hidden;">
+              <div style="height:100%;width:${pct}%;background:#38bdf8;"></div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    initLiveChart();
+      document.getElementById("liveRx").textContent = msg.rxMbps.toFixed(2);
+      document.getElementById("liveTx").textContent = msg.txMbps.toFixed(2);
+      document.getElementById("liveRxPps").textContent = msg.rxPps;
+      document.getElementById("liveTxPps").textContent = msg.txPps;
+
+      liveLabels.push(msg.timeLabel);
+      liveRxData.push(msg.rxMbps);
+      liveTxData.push(msg.txMbps);
+      if (liveLabels.length > 60) {
+        liveLabels.shift();
+        liveRxData.shift();
+        liveTxData.shift();
+      }
+      if (chartLive) chartLive.update("none");
+    }
+
+    const btnRun = document.getElementById("btnRun");
+    const btnStop = document.getElementById("btnStop");
+    const btnRefresh = document.getElementById("btnRefresh");
+    const statusBadge = document.getElementById("statusBadge");
+    const terminal = document.getElementById("terminal");
+
+    function setRunningUI(running) {
+      btnRun.disabled = running;
+      btnStop.disabled = !running;
+      statusBadge.textContent = running ? "Generando tráfico..." : "Inactivo";
+      statusBadge.className = running ? "badge live" : "badge";
+    }
+
+    function appendLog(line) {
+      terminal.textContent += (terminal.textContent ? "\n" : "") + line;
+      terminal.scrollTop = terminal.scrollHeight;
+    }
+
+    function renderKpis(summary) {
+      const colors = { WireGuard: "var(--wg)", OpenVPN: "var(--ovpn)", IPsec: "var(--ipsec)" };
+      const container = document.getElementById("kpis");
+      container.innerHTML = ["WireGuard", "OpenVPN", "IPsec"].map((proto) => {
+        const s = summary[proto] || {};
+        return `
+          <div class="card" style="border-top: 3px solid ${colors[proto]}">
+            <h2><span>${proto}</span><span style="font-size:.82rem;color:var(--muted)">${s.okConns ?? 0}/${s.totalConns ?? 0} HTTP 200</span></h2>
+            <div class="kpi-grid">
+              <div class="kpi-item"><div class="kpi-label">Éxito</div><div class="kpi-val">${s.successPct ?? 0}%</div></div>
+              <div class="kpi-item"><div class="kpi-label">Throughput Ind.</div><div class="kpi-val">${s.meanIndMbps ?? 0} Mbps</div></div>
+              <div class="kpi-item"><div class="kpi-label">Latencia Media</div><div class="kpi-val">${s.meanLatMs ?? 0} ms</div></div>
+              <div class="kpi-item"><div class="kpi-label">CPU / RAM Srv</div><div class="kpi-val">${s.meanCpuPct ?? 0}% / ${s.meanRamPct ?? 0}%</div></div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderClients(clientsMap) {
+      const list = (clientsMap && clientsMap[activeProto]) || [];
+      document.getElementById("clientGrid").innerHTML = list.map((c) => {
+        const cls = c.successPct === 100 ? "" : c.successPct >= 80 ? "warn" : "err";
+        return `
+          <div class="tile ${cls}">
+            <div class="tile-name"><span>${c.cliente}</span><span>${c.successPct}%</span></div>
+            <div class="tile-sub">${c.meanMbps} Mbps</div>
+            <div class="tile-sub">${c.okCount}/${c.totalCount} OK · ${c.totalMiB} MiB</div>
+          </div>`;
+      }).join("");
+
+      document.getElementById("clientTable").innerHTML = list.map((c) => `
+        <tr>
+          <td><strong>${c.cliente}</strong></td>
+          <td>${c.okCount}/${c.totalCount}</td>
+          <td>${c.successPct}%</td>
+          <td>${c.meanMbps}</td>
+          <td>${c.totalMiB}</td>
+          <td style="color:var(--err)">${c.errors.length ? c.errors.join(", ") : "-"}</td>
+        </tr>`).join("");
+    }
+
+    function renderCharts(data) {
+      if (typeof Chart === "undefined") return;
+      const labels = Array.from({ length: 30 }, (_, i) => `c${String(i + 1).padStart(2, "0")}`);
+      const ds = (proto, color) => ({
+        label: proto,
+        data: (data.clients[proto] || []).map((c) => c.meanMbps),
+        backgroundColor: color,
+        borderColor: color,
+        borderWidth: 1,
+      });
+
+      if (chartClients) chartClients.destroy();
+      chartClients = new Chart(document.getElementById("chartClients"), {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [ds("WireGuard", "#38bdf8"), ds("OpenVPN", "#f59e0b"), ds("IPsec", "#a855f7")],
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { labels: { color: "#e6ebf5" } } },
+          scales: {
+            x: { ticks: { color: "#8f9bb8" } },
+            y: { ticks: { color: "#8f9bb8" } },
+          },
+        },
+      });
+
+      const maxR = Math.max(
+        (data.rounds.WireGuard || []).length,
+        (data.rounds.OpenVPN || []).length,
+        (data.rounds.IPsec || []).length,
+        1
+      );
+      const rLabels = Array.from({ length: maxR }, (_, i) => `R${i + 1}`);
+      const lineDs = (proto, color) => ({
+        label: proto,
+        data: (data.rounds[proto] || []).map((r) => r.latMs),
+        borderColor: color,
+        backgroundColor: color,
+        tension: 0.25,
+      });
+
+      if (chartLatency) chartLatency.destroy();
+      chartLatency = new Chart(document.getElementById("chartLatency"), {
+        type: "line",
+        data: {
+          labels: rLabels,
+          datasets: [lineDs("WireGuard", "#38bdf8"), lineDs("OpenVPN", "#f59e0b"), lineDs("IPsec", "#a855f7")],
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { labels: { color: "#e6ebf5" } } },
+          scales: {
+            x: { ticks: { color: "#8f9bb8" } },
+            y: { ticks: { color: "#8f9bb8" } },
+          },
+        },
+      });
+    }
+
+    function renderWinner(winner, summary) {
+      const box = document.getElementById("winnerBox");
+      if (!winner) { box.style.display = "none"; return; }
+      const s = summary || {};
+      const rankTxt = (winner.ranking || []).map((r, idx) => `${idx + 1}. ${r.proto} (${r.score} pts)`).join(" · ");
+      box.style.display = "block";
+      box.innerHTML = `
+        <h2 style="margin-bottom:8px;">
+          <span>Ganador Global: <strong style="color:var(--ok)">${winner.overall}</strong></span>
+          <span style="font-size:0.82rem;color:var(--muted);font-weight:500;">${rankTxt}</span>
+        </h2>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:0.85rem;color:var(--muted);">
+          <span>Mayor Throughput: <strong style="color:var(--text)">${winner.bestThroughput}</strong> (${s[winner.bestThroughput]?.meanIndMbps ?? 0} Mbps)</span>
+          <span>Menor Latencia: <strong style="color:var(--text)">${winner.bestLatency}</strong> (${s[winner.bestLatency]?.meanLatMs ?? 0} ms)</span>
+          <span>Mayor Estabilidad: <strong style="color:var(--text)">${winner.bestSuccess}</strong> (${s[winner.bestSuccess]?.successPct ?? 0}% HTTP 200)</span>
+          <span>Menor CPU Servidor: <strong style="color:var(--text)">${winner.bestCpu}</strong> (${s[winner.bestCpu]?.meanCpuPct ?? 0}%)</span>
+        </div>`;
+    }
+
+    function renderRounds(roundsMap) {
+      const rows = [];
+      for (const proto of ["WireGuard", "OpenVPN", "IPsec"]) {
+        for (const r of (roundsMap && roundsMap[proto]) || []) {
+          rows.push(`
+            <tr>
+              <td><strong>${proto}</strong></td>
+              <td>${r.ronda}</td>
+              <td>${r.okCount}/${r.totalCount}</td>
+              <td>${r.meanMbps}</td>
+              <td>${r.aggMbps}</td>
+              <td>${r.latMs}</td>
+              <td>${r.jitMs}</td>
+              <td>${r.lossPct}%</td>
+              <td>${r.cpuPct}%</td>
+              <td>${r.ramPct}%</td>
+            </tr>`);
+        }
+      }
+      document.getElementById("roundTable").innerHTML = rows.join("");
+    }
+
+    let selectedRunId = null;
+    let rawOffset = 0;
+    const RAW_LIMIT = 100;
+
+    async function loadRuns(preserveSelection = true) {
+      const res = await fetch("/api/runs");
+      const data = await res.json();
+      const runs = data.runs || [];
+      const sel = document.getElementById("runSelect");
+      if (!runs.length) {
+        sel.innerHTML = `<option value="">Sin corridas aún</option>`;
+        selectedRunId = null;
+        return;
+      }
+      if (!preserveSelection || !selectedRunId) {
+        selectedRunId = runs[0].id;
+      }
+      sel.innerHTML = runs.map((r) => {
+        const dt = new Date(r.started_at).toLocaleString();
+        return `<option value="${r.id}">#${r.id} · ${dt} · ${r.vpn} (${r.total_rows} filas)</option>`;
+      }).join("");
+      sel.value = String(selectedRunId);
+
+      const hBody = document.getElementById("historyTable");
+      if (hBody) {
+        hBody.innerHTML = runs.map((r) => `
+          <tr>
+            <td><strong>#${r.id}</strong></td>
+            <td>${new Date(r.started_at).toLocaleString()}</td>
+            <td>${r.vpn}</td>
+            <td>${r.rounds}</td>
+            <td>${r.duration} s</td>
+            <td>${r.conns}</td>
+            <td>${r.total_rows.toLocaleString()}</td>
+            <td><button class="btn-refresh" style="padding:4px 10px;font-size:0.78rem;" onclick="selectRun(${r.id})">Ver resultados</button></td>
+          </tr>`).join("");
+      }
+    }
+
+    function selectRun(id) {
+      selectedRunId = id;
+      rawOffset = 0;
+      document.getElementById("runSelect").value = String(id);
+      loadResults(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function loadRaw() {
+      if (!selectedRunId) {
+        document.getElementById("rawTable").innerHTML = "";
+        document.getElementById("rawPageInfo").textContent = "0 / 0";
+        return;
+      }
+      const vpn = document.getElementById("rawVpnFilter").value;
+      const res = await fetch(`/api/raw?runId=${selectedRunId}&vpn=${encodeURIComponent(vpn)}&limit=${RAW_LIMIT}&offset=${rawOffset}`);
+      const data = await res.json();
+      const rows = data.rows || [];
+      const end = Math.min(rawOffset + rows.length, data.total);
+      document.getElementById("rawPageInfo").textContent = data.total ? `${rawOffset + 1}-${end} de ${data.total}` : "0 / 0";
+      document.getElementById("rawTable").innerHTML = rows.map((r) => `
+        <tr>
+          <td>${r.ronda}</td>
+          <td>${r.cliente}</td>
+          <td>${r.conn_id}</td>
+          <td>${r.vpn}</td>
+          <td>${r.bytes.toLocaleString()}</td>
+          <td>${r.active_ms}</td>
+          <td><strong>${r.mbps.toFixed(4)}</strong></td>
+          <td style="color:${r.http_code === "200" ? "var(--ok)" : "var(--err)"}">${r.http_code}</td>
+          <td>${r.lat_ms}</td>
+          <td>${r.jit_ms}</td>
+          <td>${r.loss_pct}%</td>
+          <td>${r.cpu_pct}%</td>
+          <td>${r.ram_pct}%</td>
+          <td>${r.agg_mbps}</td>
+        </tr>`).join("");
+    }
+
+    async function loadResults(refreshRuns = false) {
+      if (refreshRuns) await loadRuns(false);
+      const q = selectedRunId ? `?runId=${selectedRunId}` : "";
+      const res = await fetch(`/api/results${q}`);
+      latestData = await res.json();
+      if (!latestData.exists) {
+        document.getElementById("metaInfo").textContent = "Aún no hay datos en SQLite. Pulsa 'Generar Tráfico' para iniciar.";
+        return;
+      }
+      selectedRunId = latestData.runId;
+      document.getElementById("metaInfo").textContent =
+        `Corrida #${latestData.runId} · ${latestData.totalRows} registros en SQLite · ${new Date(latestData.updatedAt).toLocaleString()}`;
+      renderWinner(latestData.winner, latestData.summary);
+      renderKpis(latestData.summary);
+      renderClients(latestData.clients);
+      renderRounds(latestData.rounds);
+      renderCharts(latestData);
+      loadRaw();
+    }
+
+    async function loadStatus() {
+      const res = await fetch("/api/status");
+      const st = await res.json();
+      setRunningUI(st.running);
+      if (st.logs && st.logs.length) {
+        terminal.textContent = st.logs.join("\n");
+        terminal.scrollTop = terminal.scrollHeight;
+      }
+    }
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeProto = btn.dataset.proto;
+        if (latestData) renderClients(latestData.clients);
+      });
+    });
+
+    btnRun.addEventListener("click", async () => {
+      terminal.textContent = "";
+      setRunningUI(true);
+      const res = await fetch("/api/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          vpn: document.getElementById("vpnSelect").value,
+          rounds: Number(document.getElementById("roundsInput").value),
+          duration: Number(document.getElementById("durationInput").value),
+          conns: Number(document.getElementById("connsInput").value),
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        appendLog("ERROR: " + (err.error || "No se pudo iniciar"));
+        setRunningUI(false);
+      }
+    });
+
+    btnStop.addEventListener("click", async () => {
+      await fetch("/api/stop", { method: "POST" });
+    });
+
+    btnRefresh.addEventListener("click", () => loadResults(true));
+
+    document.getElementById("runSelect").addEventListener("change", (e) => {
+      selectedRunId = Number(e.target.value) || null;
+      rawOffset = 0;
+      loadResults(false);
+    });
+
+    document.getElementById("rawVpnFilter").addEventListener("change", () => {
+      rawOffset = 0;
+      loadRaw();
+    });
+
+    document.getElementById("btnRawPrev").addEventListener("click", () => {
+      rawOffset = Math.max(0, rawOffset - RAW_LIMIT);
+      loadRaw();
+    });
+
+    document.getElementById("btnRawNext").addEventListener("click", () => {
+      rawOffset += RAW_LIMIT;
+      loadRaw();
+    });
+
+    btnTelemetry.addEventListener("click", async () => {
+      await fetch(telemetryActive ? "/api/telemetry/stop" : "/api/telemetry/start", { method: "POST" });
+    });
+
+    const es = new EventSource("/api/events");
+    window.addEventListener("beforeunload", () => es.close());
+    window.addEventListener("pagehide", () => es.close());
+    es.onmessage = (ev) => {
+      const msg = JSON.parse(ev.data);
+      if (msg.type === "started") {
+        setRunningUI(true);
+      } else if (msg.type === "log") {
+        appendLog(msg.line);
+      } else if (msg.type === "net") {
+        pushLivePoint(msg);
+      } else if (msg.type === "clients_net") {
+        renderLiveClients(msg.clients || []);
+      } else if (msg.type === "telemetry_status") {
+        telemetryActive = msg.active;
+        btnTelemetry.textContent = msg.active ? "Monitor: EN VIVO" : "Monitor: Pausado";
+        btnTelemetry.style.color = msg.active ? "var(--ok)" : "var(--muted)";
+      } else if (msg.type === "round_done") {
+        if (msg.runId) selectedRunId = msg.runId;
+        loadRuns(true).then(() => loadResults(false));
+      } else if (msg.type === "done") {
+        setRunningUI(false);
+        if (msg.synced) {
+          if (msg.runId) selectedRunId = msg.runId;
+          loadResults(true);
+        }
+      }
+    };
+
+    function renderLiveClients(list) {
+      const box = document.getElementById("liveClientsGrid");
+      if (!list.length) {
+        box.innerHTML = `<span style="font-size:0.8rem;color:var(--muted);">Sin contenedores activos en este momento.</span>`;
+        return;
+      }
+      const maxVal = Math.max(1, ...list.map((c) => c.rxMbps + c.txMbps));
+      box.innerHTML = list.map((c) => {
+        const pct = Math.min(100, Math.round(((c.rxMbps + c.txMbps) / maxVal) * 100));
+        return `
+          <div class="tile" style="padding:6px 8px;">
+            <div class="tile-name"><span>${c.name}</span><span style="color:#38bdf8;">${c.rxMbps.toFixed(1)} Mbps</span></div>
+            <div class="tile-sub">Tx: ${c.txMbps.toFixed(2)} Mbps</div>
+            <div style="height:4px;background:#1b2440;border-radius:4px;margin-top:4px;overflow:hidden;">
+              <div style="height:100%;width:${pct}%;background:#38bdf8;"></div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    initLiveChart();
+    loadStatus();
+    loadResults(true);
+  </script>
+</body>
+</html>

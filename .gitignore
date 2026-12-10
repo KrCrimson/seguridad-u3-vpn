@@ -1,0 +1,5 @@
+askpass.bat
+node_modules/
+*.db
+*.key
+.env

@@ -1,0 +1,8 @@
+Fecha UTC: 2026-12-10T21:35:37Z
+vm-openvpn VBox.log: 00:00:00.741676 HM: HMR3Init: VT-x w/ nested paging and unrestricted guest execution hw support | NEMR3Init=0
+Servicios activos antes de detener (sin disable):
+  vm-cliente: openvpn-client@cliente.service loaded active running OpenVPN tunnel for cliente
+  vm-openvpn: openvpn-server@server.service loaded active running OpenVPN service for server
+Servicios activos despues:
+  vm-cliente: (ninguno)
+  vm-openvpn: (ninguno)

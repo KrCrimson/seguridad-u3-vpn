@@ -64,7 +64,7 @@ VARS = [  # nombre, unidad, archivo, más es mejor, muestras
      lambda r: numeros([f for f in r if util(f) and f["sentido"] == "servidor_a_cliente" and f["momento"] == "udp"], "rtt_ms")),
     ("Jitter por cliente", "ms", "1.3_jitter", False, lambda r: numeros([f for f in r if util(f)], "jitter_ms")),
     ("Pérdida por cliente", "%", "1.4_perdida", False, lambda r: numeros([f for f in r if util(f)], "perdida_pct")),
-    ("CPU del servidor (TCP)", "%", "2.1_cpu_servidor", False, lambda r: numeros(bajo_carga(r), "cpu_total_pct")),
+    ("CPU del servidor (TCP)", "%", "2.1_cpu_servidor", None, lambda r: numeros(bajo_carga(r), "cpu_total_pct")),
     ("RAM usada del servidor (TCP)", "MB", "2.2_ram_servidor", False,
      lambda r: [(float(f["ram_total_kb"]) - float(f["ram_disponible_kb"])) / 1024 for f in bajo_carga(r) if f["ram_total_kb"] != "NA"]),
 ]
@@ -97,6 +97,8 @@ def mejor(alto, por_vpn):
     """Frase con la mejor mediana; solo cuando están las tres VPN."""
     if any(v is None for v in por_vpn.values()):
         return None
+    if alto is None:  # CPU: no se declara ganador sin considerar cuánto tráfico mueve cada VPN
+        return "no se compara sola (depende del tráfico movido)"
     valor = (max if alto else min)(v[0] for v in por_vpn.values())
     gana = [VPN[k] for k, v in por_vpn.items() if v[0] == valor]
     return "empate entre las tres" if len(gana) == 3 else " y ".join(gana)
@@ -174,7 +176,7 @@ def hallazgos(d):
             parrafo(d, f"{nombre}: [PENDIENTE: falta la corrida de alguna VPN]")
         else:
             valores = ", ".join(f"{VPN[v]} {fmt(p[v][0])}" for v in VPN)
-            d.add_paragraph(f"{nombre}: mejor mediana, {g} ({valores} {unidad}).", style="List Bullet")
+            d.add_paragraph(f"{nombre}: {g} ({valores} {unidad})." if alto is None else f"{nombre}: mejor mediana, {g} ({valores} {unidad}).", style="List Bullet")
 
 
 # ---------------------------------------------------------------- textos comunes
@@ -398,7 +400,10 @@ def presentacion():
         con = [v for v in VPN if por_vpn[v]]
         g = mejor(alto, por_vpn)
         nota = s.shapes.add_textbox(Inches(0.8), Inches(6.4), Inches(11.7), Inches(0.6)).text_frame
-        nota.text = f"{'Más' if alto else 'Menos'} es mejor. " + (f"Mejor mediana: {g}." if g else "[PENDIENTE: faltan corridas]")
+        if alto is None:
+            nota.text = "Sin ganador: el uso de CPU depende de cuánto tráfico mueve cada VPN."
+        else:
+            nota.text = f"{'Más' if alto else 'Menos'} es mejor. " + (f"Mejor mediana: {g}." if g else "[PENDIENTE: faltan corridas]")
         if con:
             datos = CategoryChartData()
             datos.categories = [VPN[v] for v in con]

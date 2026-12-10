@@ -71,7 +71,7 @@ const VARS = [
   ['1.2 Latencia con carga UDP','ms','1.2_latencia',false, rs => nums(rs.filter(r => util(r) && r.sentido==='servidor_a_cliente' && r.momento==='udp'),'rtt_ms')],
   ['1.3 Jitter por cliente','ms','1.3_jitter',false, rs => nums(rs.filter(util),'jitter_ms')],
   ['1.4 Pérdida por cliente','%','1.4_perdida',false, rs => nums(rs.filter(util),'perdida_pct')],
-  ['2.1 CPU del servidor (TCP)','%','2.1_cpu_servidor',false, rs => nums(bajoCarga(rs),'cpu_total_pct')],
+  ['2.1 CPU del servidor (TCP)','%','2.1_cpu_servidor',null, rs => nums(bajoCarga(rs),'cpu_total_pct')],
   ['2.2 RAM usada del servidor (TCP)','MB','2.2_ram_servidor',false, rs => bajoCarga(rs).filter(r => r.ram_total_kb!=='NA').map(r => (r.ram_total_kb - r.ram_disponible_kb)/1024)],
 ];
 function csv(t){ const [h, ...f] = t.trim().split(/\r?\n/).map(l => l.split(',')); return f.map(v => Object.fromEntries(h.map((k,i) => [k, v[i]]))); }
@@ -96,12 +96,12 @@ function general(){
   for (const v of VARS){
     const res = Object.keys(VPN).map(p => calc(p, v));
     const meds = res.filter(Boolean).map(r => r.med);
-    const mejor = meds.length > 1 ? (v[3] ? Math.max(...meds) : Math.min(...meds)) : null;
+    const mejor = meds.length > 1 && v[3] !== null ? (v[3] ? Math.max(...meds) : Math.min(...meds)) : null;
     const tope = Math.max(...meds, 0) || 1;
     const gan = Object.values(VPN).filter((n,i) => res[i] && res[i].med === mejor);
     filas += `<tr><td>${v[0]} (${v[1]})` + res.map(r => r ? `<td class="${r.med===mejor?'mejor':''}">${f(r.med)}` : '<td class="pend">pendiente').join('');
-    tarj += `<div class="tarj"><h3>${v[0]} <span class="nota">(${v[1]}, ${v[3]?'más es mejor':'menos es mejor'})</span></h3><div class="gana">` +
-      (mejor === null ? 'Se compara cuando haya al menos dos VPN' : `Mejor mediana: <b>${gan.length === meds.length ? 'empate' : gan.join(' y ')}</b>`) + '</div>' +
+    tarj += `<div class="tarj"><h3>${v[0]} <span class="nota">(${v[1]}, ${v[3]===null?'sin ganador':v[3]?'más es mejor':'menos es mejor'})</span></h3><div class="gana">` +
+      (v[3] === null ? 'No se compara sola: depende de cuánto tráfico mueve cada VPN' : mejor === null ? 'Se compara cuando haya al menos dos VPN' : `Mejor mediana: <b>${gan.length === meds.length ? 'empate' : gan.join(' y ')}</b>`) + '</div>' +
       Object.keys(VPN).map((p,i) => `<div class="fila"><span>${VPN[p]}</span><span class="riel"><span class="bar" style="width:${res[i]?100*res[i].med/tope:0}%;background:var(--${p})"></span></span>` +
         `<span class="v ${res[i]?'':'pend'}">${res[i]?f(res[i].med):'pendiente'}</span></div>`).join('') + '</div>';
   }

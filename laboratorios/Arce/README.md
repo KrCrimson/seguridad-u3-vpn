@@ -1,5 +1,7 @@
 # Laboratorios Arce
 
+[← Volver al inicio](../../README.md)
+
 Sebastian Rodrigo Arce Bracamonte · Seguridad de Tecnología de Información · UPT · 2026
 
 Las capturas de los laboratorios de AWS tienen ocultos el número de cuenta, la dirección IP doméstica y un correo. Las tres guías marcadas como teóricas no se ejecutaron.

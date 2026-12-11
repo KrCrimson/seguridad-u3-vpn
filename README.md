@@ -1,7 +1,7 @@
 # WireGuard, OpenVPN e IPsec con 30 clientes a la vez
 
 **Proyecto de Unidad III** · Seguridad de Tecnología de Información · Universidad Privada de Tacna · 2026
-Sebastian Rodrigo Arce Bracamonte · Mario Antonio Flores Ramos · Docente: Mag. Renzo Alberto Taco Coayla
+Sebastian Rodrigo Arce Bracamonte · Mario Antonio Flores Ramos · Brian Danilo Chite Quispe · Docente: Mag. Renzo Alberto Taco Coayla
 
 ## 👉 Empiece aquí: [https://krcrimson.github.io/seguridad-u3-vpn/](https://krcrimson.github.io/seguridad-u3-vpn/)
 
